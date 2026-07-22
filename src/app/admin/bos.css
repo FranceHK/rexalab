@@ -1,0 +1,31 @@
+.bos {
+  --bos-bg: #ffffff;
+  --bos-sidebar: #ffffff;
+  --bos-card: #ffffff;
+  --bos-border: #e5e7eb;
+  --bos-text: #111827;
+  --bos-text-2: #6b7280;
+  --bos-primary: #2563eb;
+  --bos-primary-fg: #ffffff;
+  --bos-success: #22c55e;
+  --bos-warning: #f59e0b;
+  --bos-danger: #ef4444;
+  --bos-info: #3b82f6;
+
+  background: var(--bos-bg);
+  color: var(--bos-text);
+  font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+}
+
+.dark .bos {
+  --bos-bg: #0f172a;
+  --bos-sidebar: #111827;
+  --bos-card: #111827;
+  --bos-border: #1f2937;
+  --bos-text: #f8fafc;
+  --bos-text-2: #94a3b8;
+}
+
+.bos * {
+  border-color: var(--bos-border);
+}

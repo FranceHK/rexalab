@@ -1,0 +1,66 @@
+import type { Metadata } from "next";
+import { Geist, Geist_Mono } from "next/font/google";
+import { ThemeProvider } from "@/components/theme-provider";
+import { AmbientBackground } from "@/components/layout/ambient-background";
+import { ScrollRevealProvider } from "@/components/scroll-reveal-provider";
+import "./globals.css";
+
+const geistSans = Geist({
+  variable: "--font-geist-sans",
+  subsets: ["latin"],
+});
+
+const geistMono = Geist_Mono({
+  variable: "--font-geist-mono",
+  subsets: ["latin"],
+});
+
+export const metadata: Metadata = {
+  title: "FutureStack Technologies Ltd — Building the Future Through Technology",
+  description:
+    "FutureStack Technologies designs, develops, deploys and manages digital solutions — mobile, web, desktop, cloud, AI and enterprise systems — for businesses, organizations and governments worldwide.",
+  keywords: [
+    "FutureStack",
+    "software development",
+    "mobile app development",
+    "web development",
+    "cloud solutions",
+    "artificial intelligence",
+    "enterprise systems",
+  ],
+  openGraph: {
+    title: "FutureStack Technologies Ltd",
+    description: "Building the Future Through Technology.",
+    type: "website",
+  },
+};
+
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
+  return (
+    <html
+      lang="en"
+      suppressHydrationWarning
+      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+    >
+      <body className="min-h-full flex flex-col overflow-x-hidden bg-background text-foreground">
+        <noscript>
+          <style>{`[data-reveal]{opacity:1 !important}`}</style>
+        </noscript>
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="dark"
+          enableSystem
+          disableTransitionOnChange
+        >
+          <AmbientBackground />
+          {children}
+          <ScrollRevealProvider />
+        </ThemeProvider>
+      </body>
+    </html>
+  );
+}
