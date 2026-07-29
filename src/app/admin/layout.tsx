@@ -8,7 +8,7 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "FutureStack — Business Operating System",
+  title: "Rexalab — Business Operating System",
 };
 
 export default function AdminRootLayout({

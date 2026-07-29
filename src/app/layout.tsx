@@ -28,6 +28,10 @@ export const metadata: Metadata = {
     "artificial intelligence",
     "enterprise systems",
   ],
+  icons: {
+    icon: "/favicon.png",
+    apple: "/apple-touch-icon.png",
+  },
   openGraph: {
     title: "Rexalab Technologies Ltd",
     description: "Building the Future Through Technology.",
