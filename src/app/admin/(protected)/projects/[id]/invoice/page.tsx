@@ -11,6 +11,10 @@ type InvoiceRow = {
   items: { label: string; amount: number }[];
   total_amount: string;
   payment_method: string | null;
+  payment_status: string | null;
+  transaction_id: string | null;
+  sender_name: string | null;
+  paid_at: string | null;
   issued_at: string;
 };
 
@@ -39,7 +43,8 @@ export default async function InvoicePage({
   const projectId = Number(id);
 
   const invoiceRows = await sql<InvoiceRow[]>`
-    SELECT invoice_number, items, total_amount, payment_method, issued_at
+    SELECT invoice_number, items, total_amount, payment_method,
+           payment_status, transaction_id, sender_name, paid_at, issued_at
     FROM invoices WHERE project_id = ${projectId} AND phase = 1
   `;
   const invoice = invoiceRows[0];
@@ -262,7 +267,7 @@ export default async function InvoicePage({
                 <p className="mt-1 text-sm text-[var(--bos-text)]">
                   {new Date(
                     new Date(invoice.issued_at).getTime() +
-                      30 * 24 * 60 * 60 * 1000
+                      7 * 24 * 60 * 60 * 1000
                   ).toLocaleDateString("en-GB", {
                     day: "numeric",
                     month: "long",
@@ -270,6 +275,33 @@ export default async function InvoicePage({
                   })}
                 </p>
               </div>
+            </div>
+            <div
+              className="mt-3 flex items-center gap-3 border-t pt-3"
+              style={{ borderColor: "#0F766E15" }}
+            >
+              <p className="text-xs font-semibold uppercase tracking-widest text-[var(--bos-text-2)] print:text-black/60">
+                Status
+              </p>
+              <span
+                className="rounded-full px-2.5 py-0.5 text-xs font-semibold"
+                style={{
+                  background:
+                    invoice.payment_status === "paid" ? "#22c55e15" : "#f59e0b15",
+                  color:
+                    invoice.payment_status === "paid" ? "#22c55e" : "#f59e0b",
+                }}
+              >
+                {invoice.payment_status === "paid" ? "Paid" : "Unpaid"}
+              </span>
+              {invoice.payment_status === "paid" && (
+                <span className="text-xs text-[var(--bos-text-2)] print:text-black/60">
+                  {invoice.sender_name && `${invoice.sender_name} · `}
+                  {invoice.transaction_id && `${invoice.transaction_id} · `}
+                  {invoice.paid_at &&
+                    new Date(invoice.paid_at).toLocaleDateString("en-GB")}
+                </span>
+              )}
             </div>
           </div>
 
@@ -305,9 +337,7 @@ export default async function InvoicePage({
               {/* @ts-expect-error QRCode.toDataURL returns string */}
               <img
                 src={await QRCode.toDataURL(
-                  `INVOICE: ${invoice.invoice_number}\nAMOUNT: TZS ${total.toLocaleString()}\nDATE: ${new Date(
-                    invoice.issued_at
-                  ).toLocaleDateString("en-GB")}\nCLIENT: ${project.client_name}`,
+                  `https://futurestack.vercel.app/invoice/${invoice.invoice_number}`,
                   {
                     width: 100,
                     margin: 1,
@@ -318,7 +348,7 @@ export default async function InvoicePage({
                 className="h-20 w-20 print:h-20 print:w-20"
               />
               <p className="text-[10px] text-[var(--bos-text-2)] print:text-black/60">
-                Scan to verify
+                Scan to view invoice
               </p>
             </div>
 
@@ -330,7 +360,7 @@ export default async function InvoicePage({
                 Thank you for your business!
               </p>
               <p className="mt-1 text-xs text-[var(--bos-text-2)] print:text-black/60">
-                Payment is due within 30 days
+                Payment is due within 7 days
               </p>
             </div>
           </div>
