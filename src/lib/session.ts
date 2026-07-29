@@ -4,11 +4,11 @@ import { cookies } from "next/headers";
 
 export const SESSION_COOKIE = "admin_session";
 
-const secretKey = process.env.SESSION_SECRET;
-if (!secretKey) {
-  throw new Error("SESSION_SECRET is not set");
+function getEncodedKey() {
+  const key = process.env.SESSION_SECRET;
+  if (!key) throw new Error("SESSION_SECRET is not set");
+  return new TextEncoder().encode(key);
 }
-const encodedKey = new TextEncoder().encode(secretKey);
 
 export type SessionData = { adminId: number; email: string };
 
@@ -17,7 +17,7 @@ export async function encrypt(payload: SessionData) {
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
     .setExpirationTime("7d")
-    .sign(encodedKey);
+    .sign(getEncodedKey());
 }
 
 export async function decrypt(
@@ -25,7 +25,7 @@ export async function decrypt(
 ): Promise<SessionData | null> {
   if (!session) return null;
   try {
-    const { payload } = await jwtVerify(session, encodedKey, {
+    const { payload } = await jwtVerify(session, getEncodedKey(), {
       algorithms: ["HS256"],
     });
     return payload as unknown as SessionData;
