@@ -29,9 +29,9 @@ export const metadata: Metadata = {
     "enterprise systems",
   ],
   icons: {
-    icon: "/favicon.ico",
-    apple: "/apple-touch-icon.png",
-    shortcut: "/favicon.ico",
+    icon: "/faviconlogo.png",
+    apple: "/faviconlogo.png",
+    shortcut: "/faviconlogo.png",
   },
   openGraph: {
     title: "Rexalab Technologies Ltd",
