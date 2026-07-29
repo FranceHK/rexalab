@@ -199,17 +199,27 @@ export async function generateInvoice(projectId: number) {
     {
       project_code: string;
       phase1_price: string | null;
+      phase2_price: string | null;
+      phase3_price: string | null;
       extra_items: ExtraItem[];
       payment_method: string | null;
     }[]
-  >`SELECT project_code, phase1_price, extra_items, payment_method FROM projects WHERE id = ${projectId}`;
+  >`SELECT project_code, phase1_price, phase2_price, phase3_price, extra_items, payment_method FROM projects WHERE id = ${projectId}`;
   const project = rows[0];
   if (!project) redirect("/admin/projects");
 
   const items = [
     {
-      label: "Awamu ya 1 — UI/UX Design",
+      label: "Phase 1 — UI/UX Design",
       amount: Number(project.phase1_price ?? 0),
+    },
+    {
+      label: "Phase 2 — Frontend Development",
+      amount: Number(project.phase2_price ?? 0),
+    },
+    {
+      label: "Phase 3 — Backend Development",
+      amount: Number(project.phase3_price ?? 0),
     },
     ...asArray<ExtraItem>(project.extra_items)
       .filter((item) => item.pay_now)
