@@ -86,6 +86,7 @@ function ConnectionArcs() {
   return (
     <group>
       {arcs.map((geometry, i) => (
+        // @ts-expect-error R3F line element accepts geometry
         <line key={i} geometry={geometry}>
           <lineBasicMaterial color="#67e8f9" transparent opacity={0.35} />
         </line>
