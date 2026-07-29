@@ -16,7 +16,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Rexalab Technologies Ltd — Building the Future Through Technology",
+  title: "Rexalab",
   description:
     "Rexalab Technologies designs, develops, deploys and manages digital solutions — mobile, web, desktop, cloud, AI and enterprise systems — for businesses, organizations and governments worldwide.",
   keywords: [
