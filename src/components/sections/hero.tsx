@@ -48,13 +48,7 @@ export function Hero({ background }: { background?: ReactNode }) {
     <section id="home" className="relative overflow-hidden pb-32 pt-40 sm:pt-48">
       {background}
 
-      <motion.div
-        aria-hidden
-        animate={{ backgroundPosition: ["0% 50%", "100% 50%", "0% 50%"] }}
-        transition={{ duration: 12, repeat: Infinity, ease: "linear" }}
-        className="absolute -top-40 left-1/2 -z-10 h-[600px] w-[900px] -translate-x-1/2 rounded-full bg-gradient-to-r from-primary via-secondary to-accent opacity-10 blur-[140px]"
-        style={{ backgroundSize: "200% 200%" }}
-      />
+      <div className="absolute -top-40 left-1/2 -z-10 h-[600px] w-[900px] -translate-x-1/2 rounded-full bg-primary/5 blur-[140px]" />
 
       <div className="mx-auto max-w-7xl px-6">
         <div ref={introRef} className="mx-auto flex max-w-4xl flex-col items-center text-center">
@@ -72,14 +66,14 @@ export function Hero({ background }: { background?: ReactNode }) {
 
           <h1 className="hero-title mt-8 text-balance text-5xl font-semibold tracking-tight sm:text-6xl md:text-7xl">
             Building the{" "}
-            <span className="text-gradient bg-[length:200%_auto] animate-gradient">
+                        <span className="text-primary">
               Future
-            </span>{" "}
+            </span> {" "}
             Through Technology
           </h1>
 
           <p className="hero-sub mt-6 max-w-2xl text-balance text-lg text-foreground/60 sm:text-xl">
-            FutureStack designs, develops, deploys and manages digital
+            Rexalab designs, develops, deploys and manages digital
             solutions — mobile, web, cloud and AI — that turn ambitious ideas
             into powerful products for businesses and governments worldwide.
           </p>
@@ -107,7 +101,7 @@ export function Hero({ background }: { background?: ReactNode }) {
               <span className="h-3 w-3 rounded-full bg-red-400/70" />
               <span className="h-3 w-3 rounded-full bg-yellow-400/70" />
               <span className="h-3 w-3 rounded-full bg-green-400/70" />
-              <span className="ml-4 text-xs text-foreground/40">app.futurestack.tech/dashboard</span>
+              <span className="ml-4 text-xs text-foreground/40">app.rexalab.tech/dashboard</span>
             </div>
             <div className="grid grid-cols-1 gap-4 p-6 sm:grid-cols-3">
               {[
@@ -133,7 +127,7 @@ export function Hero({ background }: { background?: ReactNode }) {
                       whileInView={{ height: `${h}%` }}
                       viewport={{ once: true }}
                       transition={{ duration: 0.6, delay: i * 0.04 }}
-                      className="flex-1 rounded-t-md bg-gradient-brand opacity-80"
+                      className="flex-1 rounded-t-md bg-primary opacity-80"
                     />
                   ))}
                 </div>
@@ -147,7 +141,7 @@ export function Hero({ background }: { background?: ReactNode }) {
             transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
             className="glass absolute -right-6 -top-10 hidden w-40 rounded-2xl p-3 shadow-xl sm:block lg:-right-16"
           >
-            <div className="rounded-lg bg-gradient-brand p-3">
+            <div className="rounded-lg bg-primary p-3">
               <Sparkles className="h-4 w-4 text-white" />
             </div>
             <p className="mt-2 text-xs font-semibold">AI Insights</p>
@@ -177,7 +171,7 @@ export function Hero({ background }: { background?: ReactNode }) {
                 whileInView={{ width: "100%" }}
                 viewport={{ once: true }}
                 transition={{ duration: 1.2, delay: 0.4 }}
-                className="h-full bg-gradient-brand"
+                className="h-full bg-primary"
               />
             </div>
           </motion.div>

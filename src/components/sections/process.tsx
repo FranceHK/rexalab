@@ -22,7 +22,7 @@ export function Process() {
                 data-reveal="up"
                 className="relative flex gap-5 pl-0 lg:flex-col lg:gap-0 lg:pl-0"
               >
-                <div className="relative z-10 flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gradient-brand text-white shadow-lg shadow-primary/20">
+                <div className="relative z-10 flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary text-white shadow-lg shadow-primary/20">
                   <item.icon className="h-5 w-5" />
                 </div>
                 <div className="lg:mt-5">

@@ -16,11 +16,11 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "FutureStack Technologies Ltd — Building the Future Through Technology",
+  title: "Rexalab Technologies Ltd — Building the Future Through Technology",
   description:
-    "FutureStack Technologies designs, develops, deploys and manages digital solutions — mobile, web, desktop, cloud, AI and enterprise systems — for businesses, organizations and governments worldwide.",
+    "Rexalab Technologies designs, develops, deploys and manages digital solutions — mobile, web, desktop, cloud, AI and enterprise systems — for businesses, organizations and governments worldwide.",
   keywords: [
-    "FutureStack",
+    "Rexalab",
     "software development",
     "mobile app development",
     "web development",
@@ -29,7 +29,7 @@ export const metadata: Metadata = {
     "enterprise systems",
   ],
   openGraph: {
-    title: "FutureStack Technologies Ltd",
+    title: "Rexalab Technologies Ltd",
     description: "Building the Future Through Technology.",
     type: "website",
   },

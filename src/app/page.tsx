@@ -6,7 +6,6 @@ import { TrustedBy } from "@/components/sections/trusted-by";
 import { About } from "@/components/sections/about";
 import { Services } from "@/components/sections/services";
 import { Industries } from "@/components/sections/industries";
-import { Products } from "@/components/sections/products";
 import { Process } from "@/components/sections/process";
 import { TechStack } from "@/components/sections/tech-stack";
 import { WhyChooseUs } from "@/components/sections/why-choose-us";
@@ -26,7 +25,6 @@ export default function Home() {
         <About />
         <Services />
         <Industries />
-        <Products />
         <Process />
         <TechStack />
         <WhyChooseUs />

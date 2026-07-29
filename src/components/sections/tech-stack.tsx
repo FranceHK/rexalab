@@ -6,7 +6,7 @@ import { Marquee } from "@/components/ui/marquee";
 function TechBadge({ name, category }: { name: string; category: string }) {
   return (
     <div className="flex shrink-0 items-center gap-3 rounded-2xl border border-foreground/10 bg-foreground/[0.02] px-5 py-4 transition-colors hover:border-primary/30">
-      <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-brand text-sm font-bold text-white">
+      <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-sm font-bold text-white">
         {name.slice(0, 1)}
       </span>
       <div>

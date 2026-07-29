@@ -15,18 +15,9 @@ export function Cta() {
       <div className="mx-auto max-w-7xl px-6">
         <div
           data-reveal="scale"
-          className="relative overflow-hidden rounded-3xl bg-gradient-brand px-8 py-20 text-center sm:px-16"
+          className="relative overflow-hidden rounded-3xl bg-primary px-8 py-20 text-center sm:px-16"
         >
-          <Globe className="pointer-events-none absolute -right-24 top-1/2 h-[520px] w-[520px] -translate-y-1/2 opacity-70 sm:-right-10 lg:right-0" />
-          <div
-            aria-hidden
-            className="pointer-events-none absolute inset-0"
-            style={{
-              background:
-                "linear-gradient(to left, transparent 0%, var(--color-secondary) 92%)",
-              opacity: 0.55,
-            }}
-          />
+          <Globe className="pointer-events-none absolute -right-24 top-1/2 h-[520px] w-[520px] -translate-y-1/2 opacity-30 sm:-right-10 lg:right-0" />
 
           <div className="absolute -left-20 -top-20 h-64 w-64 rounded-full bg-white/10 blur-3xl" />
           <div className="absolute -bottom-20 -right-20 h-64 w-64 rounded-full bg-white/10 blur-3xl" />

@@ -7,12 +7,12 @@ import { Card } from "@/components/ui/card";
 import { Section } from "@/components/ui/section";
 import { cn } from "@/lib/utils";
 
-function DeviceMockup({ device, gradient }: { device: PortfolioItem["device"]; gradient: string }) {
+function DeviceMockup({ device, bg }: { device: PortfolioItem["device"]; bg: string }) {
   if (device === "phone") {
     return (
       <div className="flex h-44 items-center justify-center bg-foreground/[0.03]">
         <div className="h-36 w-20 rounded-2xl border-4 border-foreground/10 bg-background p-1">
-          <div className={cn("h-full w-full rounded-xl bg-gradient-to-br", gradient)} />
+          <div className={cn("h-full w-full rounded-xl", bg)} />
         </div>
       </div>
     );
@@ -21,7 +21,7 @@ function DeviceMockup({ device, gradient }: { device: PortfolioItem["device"]; g
     return (
       <div className="flex h-44 items-center justify-center bg-foreground/[0.03]">
         <div className="h-32 w-40 rounded-2xl border-4 border-foreground/10 bg-background p-1.5">
-          <div className={cn("h-full w-full rounded-lg bg-gradient-to-br", gradient)} />
+          <div className={cn("h-full w-full rounded-lg", bg)} />
         </div>
       </div>
     );
@@ -34,7 +34,7 @@ function DeviceMockup({ device, gradient }: { device: PortfolioItem["device"]; g
           <span className="h-1.5 w-1.5 rounded-full bg-foreground/20" />
           <span className="h-1.5 w-1.5 rounded-full bg-foreground/20" />
         </div>
-        <div className={cn("h-24 bg-gradient-to-br", gradient)} />
+        <div className={cn("h-24", bg)} />
       </div>
     </div>
   );
@@ -53,7 +53,7 @@ export function Portfolio() {
         <div className="mt-16 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {portfolioItems.map((item) => (
             <Card key={item.title} data-reveal="scale" className="!p-0">
-              <DeviceMockup device={item.device} gradient={item.gradient} />
+              <DeviceMockup device={item.device} bg={item.bg} />
               <div className="p-6">
                 <span className="text-xs font-semibold uppercase tracking-wider text-primary">
                   {item.category}

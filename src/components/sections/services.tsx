@@ -23,7 +23,7 @@ export function Services() {
               data-reveal={index % 2 === 0 ? "left" : "right"}
               className="cursor-default"
             >
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-brand text-white transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6">
+              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary text-white transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6">
                 <service.icon className="h-6 w-6" />
               </div>
               <h3 className="mt-5 text-lg font-semibold">{service.title}</h3>

@@ -13,7 +13,9 @@ export interface Product {
   category: string;
   description: string;
   icon: LucideIcon;
-  gradient: string;
+  bg: string;
+  status?: "Live" | "Beta" | "Coming Soon";
+  featured?: boolean;
 }
 
 export const products: Product[] = [
@@ -23,7 +25,9 @@ export const products: Product[] = [
     description:
       "A unified workspace for deploying and managing AI agents that automate business workflows.",
     icon: Bot,
-    gradient: "from-blue-500 to-violet-500",
+    bg: "bg-primary/80",
+    status: "Live",
+    featured: true,
   },
   {
     name: "HotspotX",
@@ -31,7 +35,8 @@ export const products: Product[] = [
     description:
       "Managed hotspot & network billing platform for ISPs and venues — provisioning at scale.",
     icon: Wifi,
-    gradient: "from-cyan-500 to-blue-500",
+    bg: "bg-primary/70",
+    status: "Live",
   },
   {
     name: "SafiriCargo",
@@ -39,30 +44,34 @@ export const products: Product[] = [
     description:
       "End-to-end cargo and fleet management platform with live tracking and route intelligence.",
     icon: Ship,
-    gradient: "from-violet-500 to-fuchsia-500",
+    bg: "bg-primary/60",
+    status: "Beta",
   },
   {
-    name: "FutureStack Cloud",
+    name: "Rexalab Cloud",
     category: "Infrastructure",
     description:
       "Managed cloud hosting and DevOps platform purpose-built for fast-scaling products.",
     icon: CloudCog,
-    gradient: "from-sky-500 to-cyan-400",
+    bg: "bg-primary/80",
+    status: "Live",
   },
   {
-    name: "FutureStack AI",
+    name: "Rexalab AI",
     category: "Artificial Intelligence",
     description:
       "An AI toolkit for building intelligent, LLM-powered features into any product.",
     icon: Sparkles,
-    gradient: "from-indigo-500 to-purple-500",
+    bg: "bg-primary/50",
+    status: "Coming Soon",
   },
   {
-    name: "FutureStack Analytics",
+    name: "Rexalab Analytics",
     category: "Business Intelligence",
     description:
       "Real-time dashboards and analytics that turn raw data into decisions.",
     icon: BarChart3,
-    gradient: "from-blue-600 to-cyan-500",
+    bg: "bg-primary/70",
+    status: "Beta",
   },
 ];

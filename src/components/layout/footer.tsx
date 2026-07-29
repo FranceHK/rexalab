@@ -21,7 +21,7 @@ const footerLinks = {
     "AgentHub",
     "HotspotX",
     "SafiriCargo",
-    "FutureStack Cloud",
+    "Rexalab Cloud",
   ],
   Resources: ["Blog", "Case Studies", "Documentation", "Support"],
 };
@@ -40,10 +40,10 @@ export function Footer() {
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
           <div className="lg:col-span-4">
             <a href="#home" className="flex items-center gap-2 text-lg font-semibold tracking-tight">
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-brand text-white">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-white">
                 <Zap className="h-5 w-5" fill="currentColor" />
               </span>
-              FutureStack
+              Rexalab
             </a>
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-foreground/60">
               Building the Future Through Technology. We design, develop, deploy
@@ -55,8 +55,8 @@ export function Footer() {
               <a href="mailto:francehk23@gmail.com" className="flex items-center gap-2 hover:text-foreground">
                 <Mail className="h-4 w-4 text-primary" /> francehk23@gmail.com
               </a>
-              <a href="tel:+255758285354" className="flex items-center gap-2 hover:text-foreground">
-                <Phone className="h-4 w-4 text-primary" /> +255 758 285 354
+              <a href="tel:+255713150407" className="flex items-center gap-2 hover:text-foreground">
+                <Phone className="h-4 w-4 text-primary" /> +255 713 150 407
               </a>
               <span className="flex items-center gap-2">
                 <MapPin className="h-4 w-4 text-primary" /> Mbeya, Tanzania
@@ -117,7 +117,7 @@ export function Footer() {
         </div>
 
         <div className="mt-16 flex flex-col items-center justify-between gap-4 border-t border-foreground/10 pt-8 text-sm text-foreground/50 sm:flex-row">
-          <p>© {new Date().getFullYear()} FutureStack Technologies Ltd. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} Rexalab Technologies Ltd. All rights reserved.</p>
           <div className="flex items-center gap-6">
             <a href="#" className="hover:text-foreground">Privacy Policy</a>
             <a href="#" className="hover:text-foreground">Terms of Service</a>

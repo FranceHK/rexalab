@@ -3,7 +3,7 @@ export interface PortfolioItem {
   category: string;
   description: string;
   device: "desktop" | "phone" | "tablet";
-  gradient: string;
+  bg: string;
 }
 
 export const portfolioItems: PortfolioItem[] = [
@@ -12,41 +12,41 @@ export const portfolioItems: PortfolioItem[] = [
     category: "Web Application",
     description: "A headless e-commerce platform handling 10K+ daily transactions.",
     device: "desktop",
-    gradient: "from-blue-500 to-cyan-400",
+    bg: "bg-primary/80",
   },
   {
     title: "Horizon Health Patient App",
     category: "Mobile Application",
     description: "Telemedicine app connecting patients with care providers in real time.",
     device: "phone",
-    gradient: "from-violet-500 to-fuchsia-400",
+    bg: "bg-primary/70",
   },
   {
     title: "Wayfare Fleet Dashboard",
     category: "Enterprise System",
     description: "Real-time fleet and cargo tracking dashboard for logistics operations.",
     device: "tablet",
-    gradient: "from-cyan-500 to-blue-500",
+    bg: "bg-primary/60",
   },
   {
     title: "GovConnect Citizen Portal",
     category: "Government Platform",
     description: "A unified digital services portal serving over 200,000 citizens.",
     device: "desktop",
-    gradient: "from-indigo-500 to-purple-500",
+    bg: "bg-primary/80",
   },
   {
     title: "AgriTrack Field App",
     category: "Mobile Application",
     description: "Offline-first field data collection app for agricultural cooperatives.",
     device: "phone",
-    gradient: "from-emerald-500 to-cyan-400",
+    bg: "bg-primary/70",
   },
   {
     title: "FinFlow Banking Suite",
     category: "Enterprise System",
     description: "Core banking modules with real-time fraud detection and reporting.",
     device: "tablet",
-    gradient: "from-blue-600 to-violet-500",
+    bg: "bg-primary/60",
   },
 ];

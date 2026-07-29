@@ -22,7 +22,7 @@ export function Industries() {
               data-reveal="up"
               className="items-center text-center flex flex-col !p-5"
             >
-              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary transition-colors duration-300 group-hover:bg-gradient-brand group-hover:text-white">
+              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary transition-colors duration-300 group-hover:bg-primary group-hover:text-white">
                 <industry.icon className="h-5 w-5" />
               </div>
               <h3 className="mt-4 text-sm font-semibold">{industry.title}</h3>

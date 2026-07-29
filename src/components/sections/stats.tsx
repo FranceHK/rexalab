@@ -7,7 +7,7 @@ import { AnimatedCounter } from "@/components/ui/animated-counter";
 export function Stats() {
   return (
     <section className="relative overflow-hidden py-20">
-      <div className="absolute inset-0 -z-10 bg-gradient-brand opacity-90" />
+      <div className="absolute inset-0 -z-10 bg-primary opacity-90" />
       <div className="absolute inset-0 -z-10 grid-pattern opacity-20" />
       <div className="mx-auto max-w-7xl px-6">
         <div className="grid grid-cols-2 gap-8 lg:grid-cols-4">

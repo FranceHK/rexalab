@@ -51,13 +51,13 @@ export function Navbar() {
           <a href="#home" className="flex items-center gap-2 text-lg font-semibold tracking-tight">
             <Image
               src="/brand/logo.png"
-              alt="FutureStack"
+              alt="Rexalab"
               width={36}
               height={36}
               priority
               className="h-9 w-9"
             />
-            FutureStack
+            Rexalab
           </a>
 
           <nav className="hidden items-center gap-1 lg:flex">

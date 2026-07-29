@@ -34,7 +34,7 @@ export function Testimonials() {
                 </p>
               </div>
               <div className="mt-6 flex items-center gap-3">
-                <span className="flex h-11 w-11 items-center justify-center rounded-full bg-gradient-brand text-sm font-semibold text-white">
+                <span className="flex h-11 w-11 items-center justify-center rounded-full bg-primary text-sm font-semibold text-white">
                   {t.initials}
                 </span>
                 <div>

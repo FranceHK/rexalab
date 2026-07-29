@@ -3,7 +3,7 @@ import { SectionHeading } from "@/components/ui/section-heading";
 import { Section } from "@/components/ui/section";
 
 const timeline = [
-  { year: "2019", title: "Founded", description: "FutureStack begins building software for local businesses." },
+  { year: "2019", title: "Founded", description: "Rexalab begins building software for local businesses." },
   { year: "2021", title: "First Enterprise Client", description: "Delivered our first large-scale government platform." },
   { year: "2023", title: "Product Suite Launched", description: "Shipped AgentHub, HotspotX and SafiriCargo." },
   { year: "2026", title: "Global Reach", description: "Serving clients across multiple continents and industries." },
@@ -14,7 +14,7 @@ export function About() {
     <Section id="about">
       <div className="mx-auto max-w-7xl px-6">
         <SectionHeading
-          eyebrow="About FutureStack"
+          eyebrow="About Rexalab"
           title="Engineering-led. Design-obsessed. Outcome-driven."
           description="We're a technology company built by engineers and designers who believe great software is judged by the difference it makes — not just the code behind it."
         />
@@ -57,7 +57,7 @@ export function About() {
             <div className="flex flex-col gap-10">
               {timeline.map((item) => (
                 <div key={item.year} data-reveal="right" className="relative">
-                  <span className="absolute -left-8 top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-gradient-brand ring-4 ring-background" />
+                  <span className="absolute -left-8 top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-primary ring-4 ring-background" />
                   <span className="text-sm font-semibold text-primary">{item.year}</span>
                   <h4 className="mt-1 text-lg font-semibold">{item.title}</h4>
                   <p className="mt-1 text-sm text-foreground/60">{item.description}</p>

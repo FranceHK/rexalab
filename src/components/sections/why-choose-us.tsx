@@ -10,7 +10,7 @@ export function WhyChooseUs() {
     <Section>
       <div className="mx-auto max-w-7xl px-6">
         <SectionHeading
-          eyebrow="Why FutureStack"
+          eyebrow="Why Rexalab"
           title="Why Choose Us"
           description="What makes our partnership different from a typical software vendor."
         />
@@ -18,7 +18,7 @@ export function WhyChooseUs() {
         <div className="mt-16 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {whyChooseUs.map((item) => (
             <Card key={item.title} data-reveal="up" className="!p-5">
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary transition-colors duration-300 group-hover:bg-gradient-brand group-hover:text-white">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary transition-colors duration-300 group-hover:bg-primary group-hover:text-white">
                 <item.icon className="h-5 w-5" />
               </div>
               <h3 className="mt-4 text-base font-semibold">{item.title}</h3>
