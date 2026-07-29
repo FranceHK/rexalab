@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useSyncExternalStore } from "react";
+import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
 import { Menu, Moon, Sun, X } from "lucide-react";
 import { useTheme } from "next-themes";
@@ -47,7 +48,15 @@ export function Navbar() {
             scrolled && "glass shadow-lg shadow-black/5"
           )}
         >
-          <a href="#home" className="text-xl font-bold tracking-tight">
+          <a href="#home" className="flex items-center gap-2 text-xl font-bold tracking-tight">
+            <Image
+              src="/brand/logo.png"
+              alt="Rexalab"
+              width={32}
+              height={32}
+              priority
+              className="h-8 w-8"
+            />
             Rexalab
           </a>
 
