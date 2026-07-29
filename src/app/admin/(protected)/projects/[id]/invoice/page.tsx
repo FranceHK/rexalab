@@ -1,5 +1,6 @@
 import { notFound, redirect } from "next/navigation";
 import Image from "next/image";
+import QRCode from "qrcode";
 import { verifySession } from "@/lib/dal";
 import sql from "@/lib/db";
 import { PrintButton } from "@/app/admin/(protected)/projects/[id]/invoice/print-button";
@@ -275,8 +276,8 @@ export default async function InvoicePage({
           {/* Divider */}
           <div className="my-7 border-t border-dashed" style={{ borderColor: "#0F766E20" }} />
 
-          {/* Signature + Thank you */}
-          <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+          {/* Signature + QR + Thank you */}
+          <div className="flex flex-col gap-8 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <p
                 className="text-xs font-semibold uppercase tracking-widest"
@@ -299,6 +300,28 @@ export default async function InvoicePage({
                 Managing Director, Rexalab Technologies Ltd
               </p>
             </div>
+
+            <div className="flex flex-col items-center gap-2">
+              {/* @ts-expect-error QRCode.toDataURL returns string */}
+              <img
+                src={await QRCode.toDataURL(
+                  `INVOICE: ${invoice.invoice_number}\nAMOUNT: TZS ${total.toLocaleString()}\nDATE: ${new Date(
+                    invoice.issued_at
+                  ).toLocaleDateString("en-GB")}\nCLIENT: ${project.client_name}`,
+                  {
+                    width: 100,
+                    margin: 1,
+                    color: { dark: "#0F766E", light: "#ffffff" },
+                  }
+                )}
+                alt="QR Code"
+                className="h-20 w-20 print:h-20 print:w-20"
+              />
+              <p className="text-[10px] text-[var(--bos-text-2)] print:text-black/60">
+                Scan to verify
+              </p>
+            </div>
+
             <div className="text-right">
               <p
                 className="text-lg font-semibold italic"
