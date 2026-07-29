@@ -68,162 +68,253 @@ export default async function InvoicePage({
         <PrintButton />
       </div>
 
-      <div className="rounded-2xl border border-[var(--bos-border)] bg-[var(--bos-card)] p-8 shadow-sm print:border-black/20 print:bg-white print:shadow-none sm:p-10">
-        {/* Header */}
-        <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
-          <div>
-            <p className="text-xl font-bold text-[var(--bos-text)]">
-              Rexalab Technologies Ltd
-            </p>
-            <p className="mt-1 text-sm text-[var(--bos-text-2)] print:text-black/60">
-              Mbeya, Tanzania
-            </p>
-            <p className="text-sm text-[var(--bos-text-2)] print:text-black/60">
-              francehk23@gmail.com · +255 713 150 407
-            </p>
-          </div>
-          <div className="rounded-xl border border-[var(--bos-border)] bg-[var(--bos-bg)] px-5 py-3 print:border-black/20 print:bg-white">
-            <p className="text-xs text-[var(--bos-text-2)] print:text-black/60">
-              INVOICE
-            </p>
-            <p className="text-base font-semibold text-[var(--bos-text)]">
-              {invoice.invoice_number}
-            </p>
-            <p className="mt-1 text-xs text-[var(--bos-text-2)] print:text-black/60">
-              Issued:{" "}
-              {new Date(invoice.issued_at).toLocaleDateString("en-GB", {
-                day: "numeric",
-                month: "long",
-                year: "numeric",
-              })}
-            </p>
-            <p className="text-xs text-[var(--bos-text-2)] print:text-black/60">
-              Project: {project.project_code}
-            </p>
-          </div>
-        </div>
+      <div
+        className="overflow-hidden rounded-2xl border border-[var(--bos-border)] bg-[var(--bos-card)] shadow-sm print:border-black/20 print:bg-white print:shadow-none"
+        style={
+          { "--inv-primary": "#0F766E", "--inv-primary-light": "#0F766E10" } as React.CSSProperties
+        }
+      >
+        {/* Top accent bar */}
+        <div className="h-2" style={{ background: "#0F766E" }} />
 
-        {/* Divider */}
-        <div className="my-6 border-t border-dashed border-[var(--bos-border)] print:border-black/20" />
-
-        {/* Bill To */}
-        <div className="grid gap-6 sm:grid-cols-2">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-[var(--bos-text-2)] print:text-black/60">
-              Bill To
-            </p>
-            <p className="mt-2 text-base font-semibold text-[var(--bos-text)]">
-              {project.client_name}
-            </p>
-            {project.client_company && (
-              <p className="text-sm text-[var(--bos-text-2)] print:text-black/60">
-                {project.client_company}
-              </p>
-            )}
-            {project.business_name && (
-              <p className="text-sm text-[var(--bos-text)]">
-                {project.business_name}
-              </p>
-            )}
-          </div>
-          <div className="text-sm text-[var(--bos-text-2)] print:text-black/60 sm:text-right">
-            {project.address && <p>{project.address}</p>}
-            {project.phone && <p>{project.phone}</p>}
-            {project.email && <p>{project.email}</p>}
-          </div>
-        </div>
-
-        {/* Items Table */}
-        <table className="mt-8 w-full text-sm">
-          <thead>
-            <tr className="border-b-2 border-[var(--bos-border)] print:border-black/30">
-              <th className="pb-3 text-left text-xs font-semibold uppercase tracking-wider text-[var(--bos-text-2)] print:text-black/60">
-                Description
-              </th>
-              <th className="pb-3 text-right text-xs font-semibold uppercase tracking-wider text-[var(--bos-text-2)] print:text-black/60">
-                Amount (TZS)
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {items.map((item, i) => (
-              <tr
-                key={i}
-                className="border-b border-[var(--bos-border)]/50 print:border-black/10"
+        <div className="p-8 sm:p-10">
+          {/* Header with logo */}
+          <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
+            <div className="flex items-center gap-3">
+              <Image
+                src="/brand/logo.png"
+                alt="Rexalab"
+                width={48}
+                height={48}
+                className="h-12 w-12"
+                priority
+              />
+              <div>
+                <p
+                  className="text-xl font-bold"
+                  style={{ color: "#0F766E" }}
+                >
+                  Rexalab Technologies Ltd
+                </p>
+                <p className="mt-0.5 text-sm text-[var(--bos-text-2)] print:text-black/60">
+                  Mbeya, Tanzania
+                </p>
+              </div>
+            </div>
+            <div
+              className="rounded-xl border px-5 py-3"
+              style={{
+                borderColor: "#0F766E30",
+                background: "#0F766E08",
+              }}
+            >
+              <p
+                className="text-xs font-semibold uppercase tracking-widest"
+                style={{ color: "#0F766E" }}
               >
-                <td className="py-3.5 text-[var(--bos-text)]">
-                  {item.label}
+                Invoice
+              </p>
+              <p className="mt-1 text-base font-bold text-[var(--bos-text)]">
+                {invoice.invoice_number}
+              </p>
+              <p className="mt-1 text-xs text-[var(--bos-text-2)] print:text-black/60">
+                Issued:{" "}
+                {new Date(invoice.issued_at).toLocaleDateString("en-GB", {
+                  day: "numeric",
+                  month: "long",
+                  year: "numeric",
+                })}
+              </p>
+              <p className="text-xs text-[var(--bos-text-2)] print:text-black/60">
+                Project: {project.project_code}
+              </p>
+            </div>
+          </div>
+
+          {/* Divider */}
+          <div className="my-7 border-t border-dashed" style={{ borderColor: "#0F766E20" }} />
+
+          {/* Bill To + Contact */}
+          <div className="grid gap-6 sm:grid-cols-2">
+            <div>
+              <p
+                className="text-xs font-semibold uppercase tracking-widest"
+                style={{ color: "#0F766E" }}
+              >
+                Bill To
+              </p>
+              <p className="mt-2 text-base font-bold text-[var(--bos-text)]">
+                {project.client_name}
+              </p>
+              {project.client_company && (
+                <p className="text-sm text-[var(--bos-text-2)] print:text-black/60">
+                  {project.client_company}
+                </p>
+              )}
+              {project.business_name && (
+                <p className="text-sm text-[var(--bos-text)]">
+                  {project.business_name}
+                </p>
+              )}
+            </div>
+            <div className="text-sm text-[var(--bos-text-2)] print:text-black/60 sm:text-right">
+              {project.address && <p>{project.address}</p>}
+              {project.phone && <p>{project.phone}</p>}
+              {project.email && <p>{project.email}</p>}
+            </div>
+          </div>
+
+          {/* Items Table */}
+          <table className="mt-8 w-full text-sm">
+            <thead>
+              <tr
+                className="border-b-2"
+                style={{ borderColor: "#0F766E40" }}
+              >
+                <th className="pb-3 text-left text-xs font-semibold uppercase tracking-widest text-[var(--bos-text-2)] print:text-black/60">
+                  Description
+                </th>
+                <th className="pb-3 text-right text-xs font-semibold uppercase tracking-widest text-[var(--bos-text-2)] print:text-black/60">
+                  Amount (TZS)
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {items.map((item, i) => (
+                <tr
+                  key={i}
+                  className="border-b"
+                  style={{ borderColor: "#0F766E10" }}
+                >
+                  <td
+                    className="py-3.5 text-[var(--bos-text)]"
+                    style={
+                      i === 0
+                        ? { fontWeight: 500 }
+                        : undefined
+                    }
+                  >
+                    {item.label}
+                  </td>
+                  <td className="py-3.5 text-right font-medium text-[var(--bos-text)]">
+                    {item.amount.toLocaleString()}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+            <tfoot>
+              <tr>
+                <td className="pt-5 text-right text-sm text-[var(--bos-text-2)] print:text-black/60">
+                  Subtotal
                 </td>
-                <td className="py-3.5 text-right font-medium text-[var(--bos-text)]">
-                  {item.amount.toLocaleString()}
+                <td className="pt-5 text-right font-semibold text-[var(--bos-text)]">
+                  {total.toLocaleString()}
                 </td>
               </tr>
-            ))}
-          </tbody>
-          <tfoot>
-            <tr>
-              <td className="pt-4 text-right text-sm font-semibold text-[var(--bos-text-2)] print:text-black/60">
-                Subtotal
-              </td>
-              <td className="pt-4 text-right font-semibold text-[var(--bos-text)]">
-                {total.toLocaleString()}
-              </td>
-            </tr>
-            <tr>
-              <td className="pb-4 text-right text-sm text-[var(--bos-text-2)] print:text-black/60">
-                Total Due
-              </td>
-              <td className="pb-4 text-right text-lg font-bold text-[var(--bos-text)]">
-                TZS {total.toLocaleString()}
-              </td>
-            </tr>
-          </tfoot>
-        </table>
+              <tr>
+                <td
+                  className="pb-5 text-right text-sm font-semibold uppercase tracking-wider"
+                  style={{ color: "#0F766E" }}
+                >
+                  Total Due
+                </td>
+                <td
+                  className="pb-5 text-right text-xl font-bold"
+                  style={{ color: "#0F766E" }}
+                >
+                  TZS {total.toLocaleString()}
+                </td>
+              </tr>
+            </tfoot>
+          </table>
 
-        {/* Payment Info */}
-        <div className="mt-6 rounded-xl border border-[var(--bos-border)] bg-[var(--bos-bg)] p-4 print:border-black/20 print:bg-white">
-          <p className="text-xs font-semibold uppercase tracking-wider text-[var(--bos-text-2)] print:text-black/60">
-            Payment Method
-          </p>
-          <p className="mt-1 text-sm font-medium text-[var(--bos-text)]">
-            {invoice.payment_method
-              ? PAYMENT_METHOD_LABEL[invoice.payment_method] ??
-                invoice.payment_method
-              : "—"}
-          </p>
-          <p className="mt-1 text-xs text-[var(--bos-text-2)] print:text-black/60">
-            Payment is due within 30 days from the invoice date.
-          </p>
+          {/* Payment Info */}
+          <div
+            className="mt-6 rounded-xl border p-4"
+            style={{
+              borderColor: "#0F766E20",
+              background: "#0F766E05",
+            }}
+          >
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <p
+                  className="text-xs font-semibold uppercase tracking-widest"
+                  style={{ color: "#0F766E" }}
+                >
+                  Payment Method
+                </p>
+                <p className="mt-1 text-sm font-medium text-[var(--bos-text)]">
+                  {invoice.payment_method
+                    ? PAYMENT_METHOD_LABEL[invoice.payment_method] ??
+                      invoice.payment_method
+                    : "—"}
+                </p>
+              </div>
+              <div className="sm:text-right">
+                <p
+                  className="text-xs font-semibold uppercase tracking-widest"
+                  style={{ color: "#0F766E" }}
+                >
+                  Due Date
+                </p>
+                <p className="mt-1 text-sm text-[var(--bos-text)]">
+                  {new Date(
+                    new Date(invoice.issued_at).getTime() +
+                      30 * 24 * 60 * 60 * 1000
+                  ).toLocaleDateString("en-GB", {
+                    day: "numeric",
+                    month: "long",
+                    year: "numeric",
+                  })}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Divider */}
+          <div className="my-7 border-t border-dashed" style={{ borderColor: "#0F766E20" }} />
+
+          {/* Signature + Thank you */}
+          <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <p
+                className="text-xs font-semibold uppercase tracking-widest"
+                style={{ color: "#0F766E" }}
+              >
+                Authorized Signature
+              </p>
+              <Image
+                src="/signature.png"
+                alt="Signature"
+                width={160}
+                height={60}
+                className="mt-2 h-14 w-auto object-contain opacity-80 print:opacity-100"
+                priority
+              />
+              <p className="mt-1 text-sm font-medium text-[var(--bos-text)]">
+                France H. K.
+              </p>
+              <p className="text-xs text-[var(--bos-text-2)] print:text-black/60">
+                Managing Director, Rexalab Technologies Ltd
+              </p>
+            </div>
+            <div className="text-right">
+              <p
+                className="text-lg font-semibold italic"
+                style={{ color: "#0F766E" }}
+              >
+                Thank you for your business!
+              </p>
+              <p className="mt-1 text-xs text-[var(--bos-text-2)] print:text-black/60">
+                Payment is due within 30 days
+              </p>
+            </div>
+          </div>
         </div>
 
-        {/* Divider */}
-        <div className="my-6 border-t border-dashed border-[var(--bos-border)] print:border-black/20" />
-
-        {/* Signature */}
-        <div className="flex items-end justify-between">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-[var(--bos-text-2)] print:text-black/60">
-              Authorized Signature
-            </p>
-            <Image
-              src="/signature.png"
-              alt="Signature"
-              width={160}
-              height={60}
-              className="mt-2 h-14 w-auto object-contain opacity-80"
-              priority
-            />
-            <p className="mt-1 text-sm font-medium text-[var(--bos-text)]">
-              France H. K.
-            </p>
-            <p className="text-xs text-[var(--bos-text-2)] print:text-black/60">
-              Managing Director, Rexalab Technologies Ltd
-            </p>
-          </div>
-          <div className="text-right text-xs text-[var(--bos-text-2)] print:text-black/60">
-            <p>Thank you for your business!</p>
-          </div>
-        </div>
+        {/* Bottom accent bar */}
+        <div className="h-1.5" style={{ background: "#0F766E" }} />
       </div>
     </div>
   );
