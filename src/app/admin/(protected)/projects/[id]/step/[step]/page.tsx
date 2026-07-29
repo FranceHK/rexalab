@@ -27,14 +27,23 @@ import {
 
 function Field({
   label,
+  subtitle,
   children,
 }: {
   label: string;
+  subtitle?: string;
   children: React.ReactNode;
 }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <Label>{label}</Label>
+      <Label>
+        {label}
+        {subtitle && (
+          <span className="ml-1 text-xs font-normal text-[var(--bos-text-2)]">
+            {subtitle}
+          </span>
+        )}
+      </Label>
       {children}
     </div>
   );
@@ -50,21 +59,30 @@ function CheckboxGroup({
   selected: string[];
 }) {
   return (
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-      {options.map((opt) => (
-        <label
-          key={opt.key}
-          className="flex items-center gap-2 text-sm text-[var(--bos-text)]"
-        >
-          <input
-            type="checkbox"
-            name={name}
-            value={opt.key}
-            defaultChecked={selected.includes(opt.key)}
-          />
-          {opt.label}
-        </label>
-      ))}
+    <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+      {options.map((opt) => {
+        const checked = selected.includes(opt.key);
+        return (
+          <label
+            key={opt.key}
+            className={
+              "flex cursor-pointer items-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-sm transition-all " +
+              (checked
+                ? "border-[var(--bos-primary)]/40 bg-[var(--bos-primary)]/5 text-[var(--bos-primary)]"
+                : "border-[var(--bos-border)] text-[var(--bos-text)] hover:border-[var(--bos-primary)]/30 hover:bg-[var(--bos-border)]/20")
+            }
+          >
+            <input
+              type="checkbox"
+              name={name}
+              value={opt.key}
+              defaultChecked={checked}
+              className="h-4 w-4 accent-[var(--bos-primary)]"
+            />
+            {opt.label}
+          </label>
+        );
+      })}
     </div>
   );
 }
@@ -79,21 +97,30 @@ function RadioGroup({
   selected: string | null;
 }) {
   return (
-    <div className="flex flex-wrap gap-4">
-      {options.map((opt) => (
-        <label
-          key={opt.value}
-          className="flex items-center gap-2 text-sm text-[var(--bos-text)]"
-        >
-          <input
-            type="radio"
-            name={name}
-            value={opt.value}
-            defaultChecked={selected === opt.value}
-          />
-          {opt.label}
-        </label>
-      ))}
+    <div className="flex flex-wrap gap-2">
+      {options.map((opt) => {
+        const checked = selected === opt.value;
+        return (
+          <label
+            key={opt.value}
+            className={
+              "flex cursor-pointer items-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-sm transition-all " +
+              (checked
+                ? "border-[var(--bos-primary)]/40 bg-[var(--bos-primary)]/5 text-[var(--bos-primary)] font-medium"
+                : "border-[var(--bos-border)] text-[var(--bos-text)] hover:border-[var(--bos-primary)]/30 hover:bg-[var(--bos-border)]/20")
+            }
+          >
+            <input
+              type="radio"
+              name={name}
+              value={opt.value}
+              defaultChecked={checked}
+              className="h-4 w-4 accent-[var(--bos-primary)]"
+            />
+            {opt.label}
+          </label>
+        );
+      })}
     </div>
   );
 }
@@ -155,32 +182,47 @@ export default async function ProjectStepPage({
       </p>
 
       {step === 1 && (
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Business name (if different)">
-            <Input
-              name="business_name"
-              defaultValue={project.business_name ?? ""}
-            />
-          </Field>
-          <Field label="Position / Title">
-            <Input name="position" defaultValue={project.position ?? ""} />
-          </Field>
-          <Field label="Phone number">
-            <Input name="phone" defaultValue={project.phone ?? ""} />
-          </Field>
-          <Field label="Email address">
-            <Input
-              name="email"
-              type="email"
-              defaultValue={project.email ?? ""}
-            />
-          </Field>
-          <Field label="Business address">
-            <Input name="address" defaultValue={project.address ?? ""} />
-          </Field>
-          <Field label="Industry / Sector">
-            <Input name="industry" defaultValue={project.industry ?? ""} />
-          </Field>
+        <div className="flex flex-col gap-8">
+          <div className="flex flex-col gap-4">
+            <h3 className="text-sm font-medium text-[var(--bos-text-2)] uppercase tracking-wider">
+              Contact Person
+            </h3>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field label="Position / Title">
+                <Input name="position" defaultValue={project.position ?? ""} />
+              </Field>
+              <Field label="Phone number" subtitle="with country code">
+                <Input name="phone" defaultValue={project.phone ?? ""} />
+              </Field>
+              <Field label="Email address" subtitle="for invoices & updates">
+                <Input
+                  name="email"
+                  type="email"
+                  defaultValue={project.email ?? ""}
+                />
+              </Field>
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-4">
+            <h3 className="text-sm font-medium text-[var(--bos-text-2)] uppercase tracking-wider">
+              Business Details
+            </h3>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field label="Business name" subtitle="if different">
+                <Input
+                  name="business_name"
+                  defaultValue={project.business_name ?? ""}
+                />
+              </Field>
+              <Field label="Industry / Sector">
+                <Input name="industry" defaultValue={project.industry ?? ""} />
+              </Field>
+              <Field label="Business address" subtitle="physical or postal">
+                <Input name="address" defaultValue={project.address ?? ""} />
+              </Field>
+            </div>
+          </div>
         </div>
       )}
 
