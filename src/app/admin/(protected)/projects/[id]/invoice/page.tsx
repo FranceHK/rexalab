@@ -334,7 +334,6 @@ export default async function InvoicePage({
             </div>
 
             <div className="flex flex-col items-center gap-2">
-              {/* @ts-expect-error QRCode.toDataURL returns string */}
               <img
                 src={await QRCode.toDataURL(
                   `https://futurestack.vercel.app/invoice/${invoice.invoice_number}`,
