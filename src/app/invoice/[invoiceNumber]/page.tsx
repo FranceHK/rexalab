@@ -9,6 +9,7 @@ type InvoiceData = {
   total_amount: string;
   payment_method: string | null;
   payment_status: string | null;
+  paid_at: string | null;
   issued_at: string;
   project_code: string | null;
   client_name: string;
@@ -39,7 +40,7 @@ export default async function PublicInvoicePage({
 
   const rows = await sql<InvoiceData[]>`
     SELECT i.invoice_number, i.items, i.total_amount, i.payment_method,
-           i.payment_status, i.issued_at,
+           i.payment_status, i.paid_at, i.issued_at,
            p.project_code, p.business_name, p.address, p.phone, p.email,
            c.name AS client_name, c.company AS client_company
     FROM invoices i
