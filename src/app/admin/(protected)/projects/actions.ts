@@ -192,9 +192,15 @@ export async function saveStep(
   redirect(`/admin/projects/${projectId}/step/${nextStep}`);
 }
 
-export async function generateInvoice(projectId: number) {
-  await verifySession();
+const PHASE_LABEL: Record<number, string> = {
+  1: "Phase 1 — UI/UX Design",
+  2: "Phase 2 — Frontend Development",
+  3: "Phase 3 — Backend Development",
+};
 
+// Creates (or refreshes) the invoice for a single phase. Phase 1 also bills any
+// extra items marked pay_now, since those are agreed at signing, not per-phase.
+async function createPhaseInvoice(projectId: number, phase: 1 | 2 | 3) {
   const rows = await sql<
     {
       project_code: string;
@@ -206,31 +212,29 @@ export async function generateInvoice(projectId: number) {
     }[]
   >`SELECT project_code, phase1_price, phase2_price, phase3_price, extra_items, payment_method FROM projects WHERE id = ${projectId}`;
   const project = rows[0];
-  if (!project) redirect("/admin/projects");
+  if (!project) return null;
+
+  const phasePrice = {
+    1: project.phase1_price,
+    2: project.phase2_price,
+    3: project.phase3_price,
+  }[phase];
+  if (!phasePrice || Number(phasePrice) <= 0) return null;
 
   const items = [
-    {
-      label: "Phase 1 — UI/UX Design",
-      amount: Number(project.phase1_price ?? 0),
-    },
-    {
-      label: "Phase 2 — Frontend Development",
-      amount: Number(project.phase2_price ?? 0),
-    },
-    {
-      label: "Phase 3 — Backend Development",
-      amount: Number(project.phase3_price ?? 0),
-    },
-    ...asArray<ExtraItem>(project.extra_items)
-      .filter((item) => item.pay_now)
-      .map((item) => ({ label: item.name, amount: item.price })),
+    { label: PHASE_LABEL[phase], amount: Number(phasePrice) },
+    ...(phase === 1
+      ? asArray<ExtraItem>(project.extra_items)
+          .filter((item) => item.pay_now)
+          .map((item) => ({ label: item.name, amount: item.price }))
+      : []),
   ];
   const totalAmount = items.reduce((sum, item) => sum + item.amount, 0);
-  const invoiceNumber = `${project.project_code}-INV1`;
+  const invoiceNumber = `${project.project_code}-INV${phase}`;
 
   await sql`
     INSERT INTO invoices (project_id, phase, invoice_number, items, total_amount, payment_method)
-    VALUES (${projectId}, 1, ${invoiceNumber}, ${sql.json(items)}, ${totalAmount}, ${project.payment_method})
+    VALUES (${projectId}, ${phase}, ${invoiceNumber}, ${sql.json(items)}, ${totalAmount}, ${project.payment_method})
     ON CONFLICT (project_id, phase) DO UPDATE SET
       items = EXCLUDED.items,
       total_amount = EXCLUDED.total_amount,
@@ -238,10 +242,26 @@ export async function generateInvoice(projectId: number) {
       issued_at = now()
   `;
 
+  return invoiceNumber;
+}
+
+export async function generateInvoice(projectId: number) {
+  await verifySession();
+
+  await createPhaseInvoice(projectId, 1);
   await sql`UPDATE projects SET status = 'quoted' WHERE id = ${projectId}`;
 
   revalidatePath(`/admin/projects/${projectId}`);
   redirect(`/admin/projects/${projectId}/invoice`);
+}
+
+// Called after an invoice is marked paid. Bills the next phase automatically
+// so the client doesn't have to be chased for each phase manually.
+export async function generateNextPhaseInvoice(projectId: number, paidPhase: number) {
+  if (paidPhase !== 1 && paidPhase !== 2) return;
+  await createPhaseInvoice(projectId, (paidPhase + 1) as 2 | 3);
+  revalidatePath(`/admin/projects/${projectId}`);
+  revalidatePath("/admin/invoices");
 }
 
 export async function deleteProject(formData: FormData) {

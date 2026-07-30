@@ -10,7 +10,7 @@ export default async function InvoicesPage() {
   const invoices = await sql<InvoiceRow[]>`
     SELECT i.id, i.invoice_number, i.total_amount, i.payment_method,
            i.payment_status, i.transaction_id, i.sender_name, i.paid_at,
-           i.issued_at, p.id AS project_id, p.project_code,
+           i.issued_at, i.phase, p.id AS project_id, p.project_code,
            c.name AS client_name, c.company AS client_company
     FROM invoices i
     JOIN projects p ON p.id = i.project_id

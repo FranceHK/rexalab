@@ -35,20 +35,25 @@ const PAYMENT_METHOD_LABEL: Record<string, string> = {
 
 export default async function InvoicePage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ phase?: string }>;
 }) {
   await verifySession();
   const { id } = await params;
+  const { phase: phaseParam } = await searchParams;
   const projectId = Number(id);
+  const phase = Number(phaseParam ?? 1);
 
   const invoiceRows = await sql<InvoiceRow[]>`
     SELECT invoice_number, items, total_amount, payment_method,
            payment_status, transaction_id, sender_name, paid_at, issued_at
-    FROM invoices WHERE project_id = ${projectId} AND phase = 1
+    FROM invoices WHERE project_id = ${projectId} AND phase = ${phase}
   `;
   const invoice = invoiceRows[0];
   if (!invoice) {
+    if (phase !== 1) notFound();
     redirect(`/admin/projects/${projectId}/step/12`);
   }
   const items = asArray<{ label: string; amount: number }>(invoice.items);

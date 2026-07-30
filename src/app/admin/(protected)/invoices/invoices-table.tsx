@@ -20,6 +20,7 @@ export type InvoiceRow = {
   paid_at: string | null;
   issued_at: string;
   project_id: number;
+  phase: number;
   project_code: string | null;
   client_name: string;
   client_company: string | null;
@@ -190,7 +191,7 @@ const columns: ColumnDef<InvoiceRow, unknown>[] = [
       return (
         <div className="flex items-center gap-2">
           <Button
-            href={`/admin/projects/${row.original.project_id}/invoice`}
+            href={`/admin/projects/${row.original.project_id}/invoice?phase=${row.original.phase}`}
             variant="outline"
             size="sm"
           >
