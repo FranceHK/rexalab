@@ -245,6 +245,18 @@ async function createPhaseInvoice(projectId: number, phase: 1 | 2 | 3) {
   return invoiceNumber;
 }
 
+// Used by the WhatsApp inbox once a conversation reaches a recorded agreement —
+// deliberately a separate admin-triggered action rather than something the AI calls directly.
+export async function generateInvoiceForPhase(projectId: number, phase: number) {
+  await verifySession();
+  if (phase !== 1 && phase !== 2 && phase !== 3) return;
+
+  await createPhaseInvoice(projectId, phase);
+  revalidatePath(`/admin/projects/${projectId}`);
+  revalidatePath("/admin/invoices");
+  redirect(`/admin/projects/${projectId}/invoice?phase=${phase}`);
+}
+
 export async function generateInvoice(projectId: number) {
   await verifySession();
 
