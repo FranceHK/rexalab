@@ -336,7 +336,7 @@ export default async function InvoicePage({
             <div className="flex flex-col items-center gap-2">
               <img
                 src={await QRCode.toDataURL(
-                  `https://futurestack.vercel.app/invoice/${invoice.invoice_number}`,
+                  `${process.env.NEXT_PUBLIC_SITE_URL ?? "https://rexalab.com"}/invoice/${invoice.invoice_number}`,
                   {
                     width: 100,
                     margin: 1,
