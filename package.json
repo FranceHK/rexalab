@@ -15,6 +15,7 @@
     "@splinetool/runtime": "^1.12.98",
     "@tanstack/react-table": "^8.21.3",
     "@types/three": "^0.185.1",
+    "@xyflow/react": "^12.11.2",
     "bcryptjs": "^3.0.3",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",

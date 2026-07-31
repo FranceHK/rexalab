@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { CheckSquare, ListTodo, CircleCheck, AlertTriangle } from "lucide-react";
 import { verifySession } from "@/lib/dal";
 import sql from "@/lib/db";
@@ -37,13 +38,26 @@ export default async function TasksPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="text-2xl font-semibold text-[var(--bos-text)]">
-          Tasks
-        </h1>
-        <p className="mt-1 text-sm text-[var(--bos-text-2)]">
-          Assign tasks, set priorities and deadlines across every project.
-        </p>
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-semibold text-[var(--bos-text)]">
+            Tasks
+          </h1>
+          <p className="mt-1 text-sm text-[var(--bos-text-2)]">
+            Assign tasks, set priorities and deadlines across every project.
+          </p>
+        </div>
+        <div className="flex items-center gap-1 rounded-xl border border-[var(--bos-border)] p-1 text-sm">
+          <span className="rounded-lg bg-[var(--bos-primary)]/10 px-3 py-1.5 font-medium text-[var(--bos-primary)]">
+            List
+          </span>
+          <Link
+            href="/admin/tasks/board"
+            className="rounded-lg px-3 py-1.5 text-[var(--bos-text-2)] hover:bg-[var(--bos-border)]/30"
+          >
+            Board
+          </Link>
+        </div>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
