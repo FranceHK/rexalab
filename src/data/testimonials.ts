@@ -13,7 +13,7 @@ export const testimonials: Testimonial[] = [
     role: "CEO",
     company: "Nova Retail Group",
     quote:
-      "FutureStack didn't just build our platform — they understood our business and shaped a product that actually moved our numbers. The team felt like an extension of ours.",
+      "Rexalab didn't just build our platform — they understood our business and shaped a product that actually moved our numbers. The team felt like an extension of ours.",
     rating: 5,
     initials: "AK",
   },
@@ -31,7 +31,7 @@ export const testimonials: Testimonial[] = [
     role: "Founder",
     company: "Wayfare Logistics",
     quote:
-      "From idea to launch in under three months. FutureStack's process is transparent, fast and genuinely collaborative — exactly what a startup needs.",
+      "From idea to launch in under three months. Rexalab's process is transparent, fast and genuinely collaborative — exactly what a startup needs.",
     rating: 5,
     initials: "SC",
   },
@@ -40,7 +40,7 @@ export const testimonials: Testimonial[] = [
     role: "Director of IT",
     company: "Ministry of Digital Affairs",
     quote:
-      "Security, scalability and reliability were non-negotiable for us. FutureStack delivered on every requirement without compromise.",
+      "Security, scalability and reliability were non-negotiable for us. Rexalab delivered on every requirement without compromise.",
     rating: 5,
     initials: "JO",
   },

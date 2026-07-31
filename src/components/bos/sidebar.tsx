@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { NAV_ITEMS } from "@/components/bos/nav-items";
@@ -9,13 +10,17 @@ export function Sidebar() {
   const pathname = usePathname();
 
   return (
-    <aside className="hidden w-64 shrink-0 border-r border-[var(--bos-border)] bg-[var(--bos-sidebar)] lg:flex lg:flex-col">
-      <div className="flex h-16 items-center gap-2 border-b border-[var(--bos-border)] px-6">
-        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--bos-primary)] text-sm font-bold text-white">
-          F
-        </div>
+    <aside className="hidden w-64 shrink-0 m-2.5 lg:flex lg:flex-col rounded-2xl border border-blue-400/10 bg-blue-950/40 shadow-[0_8px_40px_-12px_rgba(37,99,235,0.35)] backdrop-blur-xl">
+      <div className="flex h-16 items-center gap-2 border-b border-blue-400/10 px-6">
+        <Image
+          src="/brand/logo.png"
+          alt="Rexalab"
+          width={32}
+          height={32}
+          className="h-8 w-8 rounded-lg"
+        />
         <span className="text-sm font-semibold text-[var(--bos-text)]">
-          FutureStack
+          Rexalab
         </span>
       </div>
 
@@ -33,11 +38,16 @@ export function Sidebar() {
                   className={cn(
                     "flex items-center gap-3 rounded-xl px-3 py-2 text-sm transition-colors",
                     isActive
-                      ? "bg-[var(--bos-primary)]/10 font-medium text-[var(--bos-primary)]"
-                      : "text-[var(--bos-text-2)] hover:bg-[var(--bos-border)]/30 hover:text-[var(--bos-text)]"
+                      ? "bg-[var(--bos-primary)]/15 font-medium text-[var(--bos-primary)]"
+                      : "text-[var(--bos-text-2)] hover:bg-blue-400/10 hover:text-[var(--bos-text)]"
                   )}
                 >
-                  <item.icon className="h-4 w-4 shrink-0" />
+                  <item.icon
+                    variant="Broken"
+                    color="currentColor"
+                    size="16"
+                    className="h-4 w-4 shrink-0"
+                  />
                   <span className="flex-1">{item.label}</span>
                   {item.status === "soon" && (
                     <span className="rounded-full bg-[var(--bos-border)]/60 px-1.5 py-0.5 text-[10px] text-[var(--bos-text-2)]">

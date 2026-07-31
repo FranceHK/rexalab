@@ -25,7 +25,7 @@ export function ComingSoon({
           Coming soon
         </p>
         <p className="max-w-sm text-sm text-[var(--bos-text-2)]">
-          {title}{" "}is on the FutureStack BOS roadmap and isn&apos;t built yet.
+          {title}{" "}is on the Rexalab BOS roadmap and isn&apos;t built yet.
         </p>
       </Card>
     </div>

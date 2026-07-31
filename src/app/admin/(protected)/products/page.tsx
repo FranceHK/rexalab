@@ -13,7 +13,7 @@ export default async function ProductsPage() {
           Products
         </h1>
         <p className="mt-1 text-sm text-[var(--bos-text-2)]">
-          FutureStack&apos;s own product line.
+          Rexalab&apos;s own product line.
         </p>
       </div>
 

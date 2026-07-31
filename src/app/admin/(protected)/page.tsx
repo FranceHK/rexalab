@@ -81,7 +81,7 @@ export default async function AdminDashboardPage() {
           Dashboard
         </h1>
         <p className="mt-1 text-sm text-[var(--bos-text-2)]">
-          Overview of FutureStack&apos;s clients, projects and revenue.
+          Overview of Rexalab&apos;s clients, projects and revenue.
         </p>
       </div>
 

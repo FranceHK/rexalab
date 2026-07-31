@@ -5,7 +5,7 @@ export interface FaqItem {
 
 export const faqs: FaqItem[] = [
   {
-    question: "What kind of companies does FutureStack work with?",
+    question: "What kind of companies does Rexalab work with?",
     answer:
       "We work with startups, established businesses, NGOs and government institutions — anyone building or scaling a digital product, at any stage.",
   },
