@@ -13,7 +13,7 @@ export default function AdminLoginPage() {
   );
 
   return (
-    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#020617] px-4 py-12">
+    <main className="relative flex min-h-screen items-center justify-start overflow-hidden bg-[#020617] px-6 py-12 sm:px-12 lg:px-24">
       <Image
         src="/developers-brainstorming-ideas-looking-code-computer-screens-asking-feedback-from-senior-developer-while-intern-joins-discussion-junior-programmers-collaborating-group-project.jpg"
         alt=""
@@ -28,7 +28,7 @@ export default function AdminLoginPage() {
       />
       <div aria-hidden className="pointer-events-none absolute inset-0 bg-noise opacity-[0.05] mix-blend-overlay" />
 
-      <div className="relative mx-auto w-full max-w-md rounded-3xl border border-white/10 bg-white/[0.06] p-10 shadow-[0_0_100px_-20px_rgba(15,118,110,0.55)] backdrop-blur-2xl">
+      <div className="relative w-full max-w-md rounded-3xl border border-white/10 bg-white/[0.06] p-10 shadow-[0_0_100px_-20px_rgba(15,118,110,0.55)] backdrop-blur-2xl">
         <div className="flex items-center gap-3">
           <Image
             src="/brand/logo.png"
@@ -76,7 +76,12 @@ export default function AdminLoginPage() {
             <p className="text-sm text-red-400">{state.error}</p>
           )}
 
-          <Button type="submit" disabled={pending} size="lg" className="mt-2 w-full">
+          <Button
+            type="submit"
+            disabled={pending}
+            size="lg"
+            className="mt-2 w-full bg-[#0F766E] hover:bg-[#0F766E]/90"
+          >
             {pending ? "Signing in…" : "Sign in"}
           </Button>
         </form>
