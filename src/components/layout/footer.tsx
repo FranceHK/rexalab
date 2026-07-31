@@ -35,7 +35,7 @@ const socials = [
 
 export function Footer() {
   return (
-    <footer id="contact" className="relative border-t border-foreground/10 bg-foreground/[0.015]">
+    <footer className="relative border-t border-foreground/10 bg-foreground/[0.015]">
       <div className="mx-auto max-w-7xl px-6 py-20">
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
           <div className="lg:col-span-4">

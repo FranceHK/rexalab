@@ -15,6 +15,7 @@ import { Stats } from "@/components/sections/stats";
 import { Testimonials } from "@/components/sections/testimonials";
 import { Faq } from "@/components/sections/faq";
 import { Cta } from "@/components/sections/cta";
+import { Contact } from "@/components/sections/contact";
 
 export default function Home() {
   return (
@@ -34,6 +35,7 @@ export default function Home() {
         <Testimonials />
         <Faq />
         <Cta />
+        <Contact />
       </main>
       <Footer />
       <Script

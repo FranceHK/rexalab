@@ -32,7 +32,7 @@ export const NAV_ITEMS: NavItem[] = [
   { label: "Dashboard", href: "/admin", icon: Category2, status: "live" },
   { label: "CRM", href: "/admin/crm", icon: Buildings, status: "live" },
   { label: "Clients", href: "/admin/clients", icon: Profile2User, status: "live" },
-  { label: "Leads", href: "/admin/leads", icon: UserTag, status: "soon" },
+  { label: "Leads", href: "/admin/leads", icon: UserTag, status: "live" },
   {
     label: "Requirements Forms",
     href: "/admin/projects",
