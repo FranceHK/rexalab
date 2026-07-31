@@ -1,3 +1,4 @@
+import Script from "next/script";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
 import { Hero } from "@/components/sections/hero";
@@ -35,6 +36,12 @@ export default function Home() {
         <Cta />
       </main>
       <Footer />
+      <Script
+        defer
+        src="https://app.fastbots.ai/embed.js"
+        data-bot-id="cms8p15y20c1op51qa1teszgo"
+        strategy="afterInteractive"
+      />
     </>
   );
 }

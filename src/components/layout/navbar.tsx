@@ -7,7 +7,11 @@ import { Menu, Moon, Sun, X } from "lucide-react";
 import { useTheme } from "next-themes";
 import { navLinks } from "@/data/nav";
 import { Button } from "@/components/ui/button";
+import { WhatsappIcon } from "@/components/ui/social-icons";
 import { cn } from "@/lib/utils";
+
+const WHATSAPP_NUMBER = "255713150407";
+const WHATSAPP_LINK = `https://wa.me/${WHATSAPP_NUMBER}`;
 
 const emptySubscribe = () => () => {};
 
@@ -86,6 +90,15 @@ export function Navbar() {
                 )}
               </button>
             )}
+            <a
+              href={WHATSAPP_LINK}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Chat on WhatsApp"
+              className="flex h-10 w-10 items-center justify-center rounded-full text-primary transition-colors hover:bg-primary/10"
+            >
+              <WhatsappIcon className="h-5 w-5" />
+            </a>
             <Button href="#contact" size="sm">
               Get Started
             </Button>
@@ -120,6 +133,16 @@ export function Navbar() {
                 {link.label}
               </a>
             ))}
+            <a
+              href={WHATSAPP_LINK}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => setOpen(false)}
+              className="flex items-center gap-2 rounded-xl px-4 py-3 text-sm font-medium text-primary hover:bg-primary/10"
+            >
+              <WhatsappIcon className="h-4 w-4" />
+              Chat on WhatsApp
+            </a>
             <Button href="#contact" size="sm" className="mt-2 justify-center">
               Get Started
             </Button>
