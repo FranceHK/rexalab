@@ -56,6 +56,13 @@ export async function updateTaskPosition(id: number, x: number, y: number) {
   revalidatePath("/admin/tasks/board");
 }
 
+export async function updateTaskWidth(id: number, width: number) {
+  await verifySession();
+
+  await sql`UPDATE tasks SET width = ${width} WHERE id = ${id}`;
+  revalidatePath("/admin/tasks/board");
+}
+
 // 3-state cycle for the board (not_started -> in_progress -> done). The list
 // view keeps its own simpler todo/done toggle (toggleTaskStatus) unchanged.
 export async function updateTaskStatus(id: number, status: string) {

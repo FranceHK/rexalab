@@ -9,7 +9,7 @@ export default async function TasksBoardPage() {
   const tasks = await sql<BoardTask[]>`
     SELECT id, title, priority,
            CASE WHEN status = 'todo' THEN 'not_started' ELSE status END AS status,
-           parent_task_id, position_x, position_y
+           parent_task_id, position_x, position_y, width
     FROM tasks
     ORDER BY parent_task_id NULLS FIRST, created_at ASC
   `;
@@ -22,7 +22,7 @@ export default async function TasksBoardPage() {
             Tasks
           </h1>
           <p className="mt-1 text-sm text-[var(--bos-text-2)]">
-            Drag tickets and sub-tasks anywhere on the board.
+            Drag tickets anywhere on the board — sub-tasks live inside.
           </p>
         </div>
         <div className="flex items-center gap-1 rounded-xl border border-[var(--bos-border)] p-1 text-sm">
