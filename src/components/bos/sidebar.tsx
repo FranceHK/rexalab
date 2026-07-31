@@ -10,8 +10,8 @@ export function Sidebar() {
   const pathname = usePathname();
 
   return (
-    <aside className="hidden w-64 shrink-0 m-2.5 lg:flex lg:flex-col rounded-2xl border border-blue-400/10 bg-blue-950/40 shadow-[0_8px_40px_-12px_rgba(37,99,235,0.35)] backdrop-blur-xl">
-      <div className="flex h-16 items-center gap-2 border-b border-blue-400/10 px-6">
+    <aside className="hidden w-64 shrink-0 m-2.5 lg:flex lg:flex-col rounded-2xl border border-teal-400/10 bg-teal-950/40 shadow-[0_8px_40px_-12px_rgba(15,118,110,0.35)] backdrop-blur-xl">
+      <div className="flex h-16 items-center gap-2 border-b border-teal-400/10 px-6">
         <Image
           src="/brand/logo.png"
           alt="Rexalab"
@@ -39,7 +39,7 @@ export function Sidebar() {
                     "flex items-center gap-3 rounded-xl px-3 py-2 text-sm transition-colors",
                     isActive
                       ? "bg-[var(--bos-primary)]/15 font-medium text-[var(--bos-primary)]"
-                      : "text-[var(--bos-text-2)] hover:bg-blue-400/10 hover:text-[var(--bos-text)]"
+                      : "text-[var(--bos-text-2)] hover:bg-teal-400/10 hover:text-[var(--bos-text)]"
                   )}
                 >
                   <item.icon

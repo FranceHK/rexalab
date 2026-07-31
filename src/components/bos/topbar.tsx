@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { useTheme } from "next-themes";
 import {
-  Search,
   Bell,
   MessageSquare,
   Sun,
@@ -12,6 +11,7 @@ import {
   LogOut,
 } from "lucide-react";
 import { logout } from "@/app/admin/actions";
+import { CommandPalette } from "@/components/bos/command-palette";
 
 export function Topbar({ email }: { email: string }) {
   const { resolvedTheme, setTheme } = useTheme();
@@ -25,10 +25,7 @@ export function Topbar({ email }: { email: string }) {
 
   return (
     <header className="flex h-16 shrink-0 items-center justify-between border-b border-[var(--bos-border)] bg-[var(--bos-bg)] px-6">
-      <div className="flex max-w-md flex-1 items-center gap-2 rounded-xl border border-[var(--bos-border)] px-3 py-2 text-sm text-[var(--bos-text-2)]">
-        <Search className="h-4 w-4" />
-        <span>Search clients, projects, invoices…</span>
-      </div>
+      <CommandPalette />
 
       <div className="flex items-center gap-1">
         <button

@@ -74,35 +74,60 @@ export default async function AdminDashboardPage() {
     .sort((a, b) => new Date(b.at).getTime() - new Date(a.at).getTime())
     .slice(0, 6);
 
+  const glassCard =
+    "border-teal-400/10 bg-teal-500/[0.04] backdrop-blur-xl";
+
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="text-2xl font-semibold text-[var(--bos-text)]">
-          Dashboard
-        </h1>
-        <p className="mt-1 text-sm text-[var(--bos-text-2)]">
-          Overview of Rexalab&apos;s clients, projects and revenue.
-        </p>
+      <div className="relative overflow-hidden rounded-3xl border border-teal-400/10 bg-teal-500/[0.04] p-8 backdrop-blur-xl">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-[#0F766E]/25 blur-[100px]"
+        />
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -bottom-24 -right-16 h-64 w-64 rounded-full bg-[#0F766E]/20 blur-[100px]"
+        />
+        <div className="relative">
+          <h1 className="text-3xl font-semibold tracking-tight text-[var(--bos-text)]">
+            Dashboard
+          </h1>
+          <p className="mt-2 text-sm text-[var(--bos-text-2)]">
+            Overview of Rexalab&apos;s clients, projects and revenue.
+          </p>
+        </div>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard label="Total Clients" value={String(totalClients)} icon={Users} />
+        <StatCard
+          label="Total Clients"
+          value={String(totalClients)}
+          icon={Users}
+          className={glassCard}
+        />
         <StatCard
           label="Active Projects"
           value={String(activeProjects)}
           icon={FolderKanban}
+          className={glassCard}
         />
-        <StatCard label="Total Projects" value={String(totalProjects)} icon={Layers} />
+        <StatCard
+          label="Total Projects"
+          value={String(totalProjects)}
+          icon={Layers}
+          className={glassCard}
+        />
         <StatCard
           label="Total Invoiced"
           value={totalInvoiced.toLocaleString()}
           icon={Receipt}
+          className={glassCard}
         />
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <Card>
-          <CardHeader>
+        <Card className={glassCard}>
+          <CardHeader className="border-teal-400/10">
             <h2 className="text-sm font-medium text-[var(--bos-text)]">
               Revenue by month
             </h2>
@@ -118,8 +143,8 @@ export default async function AdminDashboardPage() {
           </CardContent>
         </Card>
 
-        <Card>
-          <CardHeader>
+        <Card className={glassCard}>
+          <CardHeader className="border-teal-400/10">
             <h2 className="text-sm font-medium text-[var(--bos-text)]">
               Projects by status
             </h2>
@@ -136,8 +161,8 @@ export default async function AdminDashboardPage() {
         </Card>
       </div>
 
-      <Card>
-        <CardHeader>
+      <Card className={glassCard}>
+        <CardHeader className="border-teal-400/10">
           <h2 className="text-sm font-medium text-[var(--bos-text)]">
             Recent activity
           </h2>
@@ -151,7 +176,7 @@ export default async function AdminDashboardPage() {
           {activity.map((item, i) => (
             <div
               key={i}
-              className="flex items-center justify-between border-b border-[var(--bos-border)] px-6 py-3 text-sm last:border-0"
+              className="flex items-center justify-between border-b border-teal-400/10 px-6 py-3 text-sm last:border-0"
             >
               <span className="text-[var(--bos-text)]">{item.label}</span>
               <Badge variant={item.kind === "client" ? "info" : "primary"}>
