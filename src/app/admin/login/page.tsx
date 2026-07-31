@@ -24,11 +24,11 @@ export default function AdminLoginPage() {
       />
       <div
         aria-hidden
-        className="absolute inset-0 bg-gradient-to-b from-[#020617]/90 via-[#020617]/80 to-[#020617]/95"
+        className="absolute inset-0 bg-gradient-to-b from-[#0F766E]/45 via-[#0F766E]/20 to-[#020617]/55"
       />
       <div aria-hidden className="pointer-events-none absolute inset-0 bg-noise opacity-[0.05] mix-blend-overlay" />
 
-      <div className="relative mx-auto w-full max-w-md rounded-3xl border border-white/10 bg-white/[0.06] p-10 shadow-[0_0_100px_-20px_rgba(37,99,235,0.5)] backdrop-blur-2xl">
+      <div className="relative mx-auto w-full max-w-md rounded-3xl border border-white/10 bg-white/[0.06] p-10 shadow-[0_0_100px_-20px_rgba(15,118,110,0.55)] backdrop-blur-2xl">
         <div className="flex items-center gap-3">
           <Image
             src="/brand/logo.png"
