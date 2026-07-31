@@ -1,0 +1,53 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import sql from "@/lib/db";
+import { verifySession } from "@/lib/dal";
+
+function str(formData: FormData, key: string) {
+  const value = formData.get(key);
+  return typeof value === "string" && value.trim() !== "" ? value : null;
+}
+
+export async function createTask(formData: FormData) {
+  await verifySession();
+
+  const title = str(formData, "title");
+  if (!title) return;
+
+  const projectId = str(formData, "project_id");
+  const priority = str(formData, "priority") ?? "medium";
+  const assignee = str(formData, "assignee");
+  const dueDate = str(formData, "due_date");
+
+  await sql`
+    INSERT INTO tasks (project_id, title, priority, assignee, due_date)
+    VALUES (${projectId ? Number(projectId) : null}, ${title}, ${priority}, ${assignee}, ${dueDate})
+  `;
+
+  revalidatePath("/admin/tasks");
+}
+
+export async function toggleTaskStatus(formData: FormData) {
+  await verifySession();
+
+  const id = Number(formData.get("id"));
+  const nextStatus = formData.get("next_status") as string;
+  const completedAt = nextStatus === "done" ? new Date() : null;
+
+  await sql`
+    UPDATE tasks SET status = ${nextStatus}, completed_at = ${completedAt}
+    WHERE id = ${id}
+  `;
+
+  revalidatePath("/admin/tasks");
+}
+
+export async function deleteTask(formData: FormData) {
+  await verifySession();
+
+  const id = Number(formData.get("id"));
+  await sql`DELETE FROM tasks WHERE id = ${id}`;
+
+  revalidatePath("/admin/tasks");
+}

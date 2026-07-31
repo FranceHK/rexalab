@@ -19,6 +19,7 @@ export type ClientRow = {
   contact: string | null;
   notes: string | null;
   created_at: string;
+  project_count: number;
 };
 
 const STATUS_LABEL: Record<ClientStatus, string> = {
@@ -49,6 +50,18 @@ const columns: ColumnDef<ClientRow, unknown>[] = [
     ),
   },
   { accessorKey: "project", header: "System / Project" },
+  {
+    accessorKey: "project_count",
+    header: "Projects",
+    cell: ({ row }) => (
+      <Link
+        href={`/admin/projects?client_id=${row.original.id}`}
+        className="text-sm font-medium text-[var(--bos-primary)] hover:underline"
+      >
+        {row.original.project_count}
+      </Link>
+    ),
+  },
   {
     accessorKey: "status",
     header: "Status",

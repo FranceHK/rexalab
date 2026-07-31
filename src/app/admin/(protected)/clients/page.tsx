@@ -6,9 +6,13 @@ import { ClientForm } from "./client-form";
 
 export default async function ClientsPage() {
   await verifySession();
-  const clients = await sql<
-    ClientRow[]
-  >`SELECT * FROM clients ORDER BY created_at DESC`;
+  const clients = await sql<ClientRow[]>`
+    SELECT c.*, COUNT(p.id)::int AS project_count
+    FROM clients c
+    LEFT JOIN projects p ON p.client_id = c.id
+    GROUP BY c.id
+    ORDER BY c.created_at DESC
+  `;
 
   return (
     <div className="flex flex-col gap-6">
