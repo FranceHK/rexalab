@@ -2,23 +2,66 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
-import { GitCommit, MessageSquare, LogOut, CheckCircle2, AlertTriangle, Circle, ListChecks } from "lucide-react";
-import { Badge } from "@/components/bos/badge";
+import { useMemo, useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import {
+  AlertTriangle,
+  CalendarDays,
+  CheckCheck,
+  CheckCircle2,
+  Circle,
+  Flame,
+  GitCommit,
+  LayoutDashboard,
+  ListChecks,
+  Lock,
+  LogOut,
+  MessageSquare,
+  Rocket,
+  Send,
+  Sparkles,
+  Star,
+  Trophy,
+} from "lucide-react";
+import {
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  Tooltip,
+  ResponsiveContainer,
+  CartesianGrid,
+} from "recharts";
 import { submitCommit, sendDevMessage, devLogout, toggleDevTaskDone } from "./actions";
 import type { DevCommit, DevMessage, DevTask } from "./page";
+import { cn } from "@/lib/utils";
 
-const STATUS_VARIANT: Record<string, "neutral" | "success" | "warning" | "danger"> = {
-  pending: "warning",
-  approved: "success",
-  needs_fix: "danger",
+type Tab = "overview" | "tasks" | "commits" | "messages";
+
+const STATUS_META: Record<string, { label: string; chip: string; dot: string }> = {
+  pending: {
+    label: "Pending",
+    chip: "border-amber-500/20 bg-amber-500/10 text-amber-600 dark:text-amber-400",
+    dot: "bg-amber-500",
+  },
+  approved: {
+    label: "Approved",
+    chip: "border-emerald-500/20 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
+    dot: "bg-emerald-500",
+  },
+  needs_fix: {
+    label: "Needs fix",
+    chip: "border-red-500/20 bg-red-500/10 text-red-600 dark:text-red-400",
+    dot: "bg-red-500",
+  },
 };
 
-const STATUS_LABEL: Record<string, string> = {
-  pending: "Pending",
-  approved: "Approved",
-  needs_fix: "Needs fix",
-};
+const NAV_ITEMS: { id: Tab; label: string; icon: typeof LayoutDashboard }[] = [
+  { id: "overview", label: "Overview", icon: LayoutDashboard },
+  { id: "tasks", label: "Tasks", icon: ListChecks },
+  { id: "commits", label: "Commits", icon: GitCommit },
+  { id: "messages", label: "Messages", icon: MessageSquare },
+];
 
 function formatDate(value: string) {
   return new Date(value).toLocaleString("en-GB", {
@@ -37,132 +80,661 @@ function formatDay(value: string) {
   });
 }
 
-function SectionCard({ children }: { children: React.ReactNode }) {
+function Card({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
-    <section className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm">
+    <div
+      className={cn(
+        "rounded-2xl border bg-white shadow-sm dark:bg-dark-2/40 dark:shadow-none",
+        className
+      )}
+    >
       {children}
-    </section>
-  );
-}
-
-function SectionTitle({
-  icon,
-  children,
-}: {
-  icon: React.ReactNode;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className="flex items-center gap-2">
-      <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#0F766E]/10">
-        {icon}
-      </span>
-      <h2 className="text-sm font-semibold text-zinc-900">{children}</h2>
     </div>
   );
 }
 
-function TasksSection({ initialTasks }: { initialTasks: DevTask[] }) {
-  const [tasks, setTasks] = useState(initialTasks);
+function CardTitle({
+  icon,
+  children,
+  right,
+}: {
+  icon: React.ReactNode;
+  children: React.ReactNode;
+  right?: React.ReactNode;
+}) {
+  return (
+    <div className="flex items-center justify-between gap-3">
+      <div className="flex items-center gap-2.5">
+        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-[#0F766E] to-[#14a89d] text-white shadow-sm">
+          {icon}
+        </span>
+        <h2 className="text-sm font-semibold tracking-tight text-foreground">{children}</h2>
+      </div>
+      {right}
+    </div>
+  );
+}
 
+function ProgressRing({ pct }: { pct: number }) {
+  const r = 52;
+  const c = 2 * Math.PI * r;
+  const offset = c * (1 - pct / 100);
+  return (
+    <div className="relative h-32 w-32">
+      <svg viewBox="0 0 120 120" className="h-full w-full -rotate-90">
+        <circle cx="60" cy="60" r={r} fill="none" stroke="var(--foreground)" strokeOpacity={0.1} strokeWidth="10" />
+        <circle
+          cx="60"
+          cy="60"
+          r={r}
+          fill="none"
+          stroke="url(#ring-grad)"
+          strokeWidth="10"
+          strokeLinecap="round"
+          strokeDasharray={c}
+          strokeDashoffset={offset}
+          className="transition-all duration-700"
+        />
+        <defs>
+          <linearGradient id="ring-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#0F766E" />
+            <stop offset="100%" stopColor="#14a89d" />
+          </linearGradient>
+        </defs>
+      </svg>
+      <div className="absolute inset-0 flex flex-col items-center justify-center">
+        <span className="text-2xl font-bold tabular-nums tracking-tight text-foreground">{pct}%</span>
+        <span className="text-[10px] font-medium uppercase tracking-wider text-foreground/50">
+          complete
+        </span>
+      </div>
+    </div>
+  );
+}
+
+function StatCard({
+  label,
+  value,
+  hint,
+  icon,
+  color,
+}: {
+  label: string;
+  value: string;
+  hint: string;
+  icon: React.ReactNode;
+  color: string;
+}) {
+  return (
+    <Card className="p-4">
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0">
+          <p className="text-xs font-medium text-foreground/60">{label}</p>
+          <p className="mt-1.5 text-2xl font-bold tabular-nums tracking-tight text-foreground">
+            {value}
+          </p>
+          <p className="mt-1 truncate text-[11px] text-foreground/50">{hint}</p>
+        </div>
+        <span
+          className={cn(
+            "flex h-9 w-9 shrink-0 items-center justify-center rounded-xl",
+            color
+          )}
+        >
+          {icon}
+        </span>
+      </div>
+    </Card>
+  );
+}
+
+function OverviewTab({
+  name,
+  email,
+  tasks,
+  commits,
+  messages,
+  onNavigate,
+}: {
+  name: string;
+  email: string;
+  tasks: DevTask[];
+  commits: DevCommit[];
+  messages: DevMessage[];
+  onNavigate: (tab: Tab) => void;
+}) {
+  const doneCount = tasks.filter((t) => t.status === "done").length;
+  const total = tasks.length;
+  const pct = total === 0 ? 0 : Math.round((doneCount / total) * 100);
+  const approvedCount = commits.filter((c) => c.status === "approved").length;
+  const needsFixCount = commits.filter((c) => c.status === "needs_fix").length;
+
+  const weekData = useMemo(() => {
+    const labels = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+    const counts = Array(7).fill(0);
+    commits.forEach((c) => {
+      const day = (new Date(c.created_at).getDay() + 6) % 7;
+      counts[day] += 1;
+    });
+    return labels.map((day, i) => ({ day, commits: counts[i] }));
+  }, [commits]);
+
+  const events = useMemo(() => {
+    const list: {
+      id: string;
+      kind: "commit" | "message";
+      title: string;
+      date: string;
+      fromAdmin?: boolean;
+      status?: string;
+    }[] = [
+      ...commits.map((c) => ({
+        id: `c${c.id}`,
+        kind: "commit" as const,
+        title: c.title,
+        date: c.created_at,
+        status: c.status,
+      })),
+      ...messages.map((m) => ({
+        id: `m${m.id}`,
+        kind: "message" as const,
+        title: m.body,
+        date: m.created_at,
+        fromAdmin: m.sender === "admin",
+      })),
+    ];
+    return list
+      .sort((a, b) => +new Date(b.date) - +new Date(a.date))
+      .slice(0, 6);
+  }, [commits, messages]);
+
+  const achievements = [
+    { label: "First commit", unlocked: commits.length >= 1, icon: Rocket },
+    { label: "Commit machine", unlocked: commits.length >= 5, icon: Flame },
+    { label: "All tasks done", unlocked: total > 0 && doneCount === total, icon: Trophy },
+    { label: "Fully approved", unlocked: approvedCount > 0 && needsFixCount === 0, icon: CheckCheck },
+    { label: "In touch", unlocked: messages.length >= 1, icon: Star },
+    { label: "Team player", unlocked: doneCount >= 3, icon: Sparkles },
+  ];
+
+  return (
+    <div className="flex flex-col gap-5">
+      <Card className="relative overflow-hidden p-6">
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-[#0F766E]/15 via-transparent to-transparent" />
+        <div className="relative">
+          <p className="text-[11px] font-semibold uppercase tracking-widest text-primary">
+            Developer portal
+          </p>
+          <h1 className="mt-1 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+            Welcome back, {name.split(" ")[0]}
+          </h1>
+          <p className="mt-1 text-sm text-foreground/60">{email}</p>
+          <div className="mt-5 flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => onNavigate("commits")}
+              className="flex h-9 items-center gap-2 rounded-xl bg-gradient-to-r from-[#0F766E] to-[#14a89d] px-4 text-xs font-semibold text-white shadow-lg shadow-[#0F766E]/25 transition-all hover:opacity-90 active:scale-[0.98]"
+            >
+              <GitCommit className="h-3.5 w-3.5" />
+              Submit a commit
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate("messages")}
+              className="flex h-9 items-center gap-2 rounded-xl border border-border bg-background/60 px-4 text-xs font-semibold text-foreground/80 transition-colors hover:border-primary/30 hover:text-primary"
+            >
+              <MessageSquare className="h-3.5 w-3.5" />
+              Message admin
+            </button>
+          </div>
+        </div>
+      </Card>
+
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <StatCard
+          label="Tasks done"
+          value={`${doneCount}/${total}`}
+          hint={total === 0 ? "No tasks yet" : `${pct}% complete`}
+          icon={<ListChecks className="h-4.5 w-4.5 text-[#0F766E]" />}
+          color="bg-[#0F766E]/10"
+        />
+        <StatCard
+          label="Commits"
+          value={String(commits.length)}
+          hint="Submitted by you"
+          icon={<GitCommit className="h-4.5 w-4.5 text-sky-500" />}
+          color="bg-sky-500/10"
+        />
+        <StatCard
+          label="Approved"
+          value={String(approvedCount)}
+          hint={approvedCount > 0 ? "Ready to ship" : "Awaiting review"}
+          icon={<CheckCircle2 className="h-4.5 w-4.5 text-emerald-500" />}
+          color="bg-emerald-500/10"
+        />
+        <StatCard
+          label="Needs fix"
+          value={String(needsFixCount)}
+          hint={needsFixCount === 0 ? "All clear" : "Check feedback"}
+          icon={<AlertTriangle className="h-4.5 w-4.5 text-red-500" />}
+          color="bg-red-500/10"
+        />
+      </div>
+
+      <div className="grid gap-5 lg:grid-cols-5">
+        <Card className="p-5 lg:col-span-3">
+          <CardTitle
+            icon={<Flame className="h-4 w-4" />}
+            right={
+              <span className="rounded-full border border-border bg-background/60 px-2.5 py-1 text-[10px] font-semibold text-foreground/60">
+                Last 7 days
+              </span>
+            }
+          >
+            Weekly activity
+          </CardTitle>
+          <div className="mt-4 h-52 w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={weekData} barSize={22}>
+                <CartesianGrid
+                  strokeDasharray="3 3"
+                  stroke="var(--foreground)"
+                  strokeOpacity={0.08}
+                  vertical={false}
+                />
+                <XAxis
+                  dataKey="day"
+                  stroke="var(--foreground)"
+                  strokeOpacity={0.4}
+                  fontSize={12}
+                  tickLine={false}
+                  axisLine={false}
+                />
+                <YAxis
+                  allowDecimals={false}
+                  stroke="var(--foreground)"
+                  strokeOpacity={0.4}
+                  fontSize={12}
+                  tickLine={false}
+                  axisLine={false}
+                />
+                <Tooltip
+                  cursor={{ fill: "var(--foreground)", opacity: 0.05 }}
+                  contentStyle={{
+                    background: "var(--glass-bg)",
+                    border: "1px solid var(--border-subtle)",
+                    borderRadius: 12,
+                    fontSize: 12,
+                    color: "var(--foreground)",
+                    backdropFilter: "blur(12px)",
+                  }}
+                />
+                <Bar dataKey="commits" fill="#0F766E" radius={6} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </Card>
+
+        <Card className="flex flex-col items-center justify-center p-5 text-center lg:col-span-2">
+          <CardTitle icon={<ListChecks className="h-4 w-4" />}>Task completion</CardTitle>
+          <div className="mt-5">
+            <ProgressRing pct={pct} />
+          </div>
+          <p className="mt-4 text-xs text-foreground/60">
+            {doneCount} of {total} tasks finished
+          </p>
+          <button
+            type="button"
+            onClick={() => onNavigate("tasks")}
+            className="mt-4 text-xs font-semibold text-primary transition-colors hover:text-primary-light"
+          >
+            View all tasks →
+          </button>
+        </Card>
+      </div>
+
+      <Card className="p-5">
+        <CardTitle icon={<Trophy className="h-4 w-4" />}>Achievements</CardTitle>
+        <div className="mt-4 grid grid-cols-3 gap-2.5 sm:grid-cols-6">
+          {achievements.map((a) => {
+            const Icon = a.icon;
+            return (
+              <div
+                key={a.label}
+                className={cn(
+                  "flex flex-col items-center gap-1.5 rounded-xl border px-2 py-3 text-center transition-colors",
+                  a.unlocked
+                    ? "border-[#0F766E]/25 bg-[#0F766E]/5"
+                    : "border-border bg-background/40 opacity-50"
+                )}
+              >
+                {a.unlocked ? (
+                  <Icon className="h-4.5 w-4.5 text-[#0F766E]" />
+                ) : (
+                  <Lock className="h-4 w-4 text-foreground/40" />
+                )}
+                <span className="text-[10px] font-semibold leading-tight text-foreground/80">
+                  {a.label}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+      </Card>
+
+      <Card className="p-5">
+        <CardTitle
+          icon={<Sparkles className="h-4 w-4" />}
+          right={
+            <span className="rounded-full border border-border bg-background/60 px-2.5 py-1 text-[10px] font-semibold text-foreground/60">
+              Latest
+            </span>
+          }
+        >
+          Recent activity
+        </CardTitle>
+        <div className="mt-4 flex flex-col">
+          {events.length === 0 && (
+            <p className="py-4 text-center text-xs text-foreground/50">
+              No activity yet — your commits and messages will show up here.
+            </p>
+          )}
+          {events.map((event, i) => (
+            <div key={event.id} className="relative flex gap-3 pb-5 last:pb-0">
+              {i < events.length - 1 && (
+                <span className="absolute left-[11px] top-7 h-[calc(100%-1.5rem)] w-px bg-foreground/10" />
+              )}
+              <span
+                className={cn(
+                  "z-10 mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border",
+                  event.kind === "commit"
+                    ? "border-[#0F766E]/30 bg-[#0F766E]/10 text-[#0F766E]"
+                    : "border-sky-500/30 bg-sky-500/10 text-sky-500"
+                )}
+              >
+                {event.kind === "commit" ? (
+                  <GitCommit className="h-3 w-3" />
+                ) : (
+                  <MessageSquare className="h-3 w-3" />
+                )}
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="line-clamp-1 text-sm font-medium text-foreground">{event.title}</p>
+                <p className="mt-0.5 text-[11px] text-foreground/50">
+                  {event.kind === "commit"
+                    ? `Commit · ${STATUS_META[event.status ?? "pending"]?.label ?? "Pending"}`
+                    : event.fromAdmin
+                      ? "Message from admin"
+                      : "Message from you"}
+                  {" · "}
+                  {formatDay(event.date)}
+                </p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </Card>
+    </div>
+  );
+}
+
+function TasksTab({
+  tasks,
+  onToggle,
+}: {
+  tasks: DevTask[];
+  onToggle: (taskId: number) => void;
+}) {
   const doneCount = tasks.filter((t) => t.status === "done").length;
   const total = tasks.length;
   const pct = total === 0 ? 0 : Math.round((doneCount / total) * 100);
 
-  const handleToggle = (taskId: number) => {
-    const fd = new FormData();
-    fd.set("id", String(taskId));
-    void toggleDevTaskDone(fd);
-    setTasks((current) =>
-      current.map((t) =>
-        t.id === taskId
-          ? {
-              ...t,
-              status: t.status === "done" ? "not_started" : "done",
-            }
-          : t
-      )
-    );
-  };
-
   return (
-    <SectionCard>
-      <div className="flex items-center justify-between gap-3">
-        <SectionTitle icon={<ListChecks className="h-4 w-4 text-[#0F766E]" />}>
-          Your tasks
-        </SectionTitle>
-        {total > 0 && (
-          <span className="text-xs font-medium text-zinc-500">
-            {doneCount}/{total} done
-          </span>
-        )}
-      </div>
-
-      {total > 0 && (
-        <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-zinc-100">
-          <div
-            className="h-full rounded-full bg-[#0F766E] transition-all"
-            style={{ width: `${pct}%` }}
-          />
+    <div className="flex flex-col gap-5">
+      <Card className="p-5 sm:p-6">
+        <div className="flex items-center justify-between gap-3">
+          <CardTitle icon={<ListChecks className="h-4 w-4" />}>Your tasks</CardTitle>
+          {total > 0 && (
+            <span className="rounded-full border border-border bg-background/60 px-2.5 py-1 text-xs font-medium text-foreground/60">
+              {doneCount}/{total} done
+            </span>
+          )}
         </div>
-      )}
 
-      <div className="mt-4 flex flex-col gap-1">
-        {total === 0 && (
-          <p className="text-sm text-zinc-400">
-            You have no tasks assigned yet. Check back soon.
-          </p>
-        )}
-        {tasks.map((task) => {
-          const done = task.status === "done";
-          return (
-            <div
-              key={task.id}
-              className="flex items-center gap-3 rounded-xl px-1 py-2"
-            >
-              <button
-                type="button"
-                onClick={() => handleToggle(task.id)}
-                title={done ? "Mark as not done" : "Mark as done"}
-                className="shrink-0 transition-opacity hover:opacity-70"
-              >
-                {done ? (
-                  <Circle className="h-5 w-5 text-[#0F766E]" strokeWidth={1.5} fill="#0F766E" />
-                ) : (
-                  <Circle className="h-5 w-5 text-zinc-300" strokeWidth={1.5} />
-                )}
-              </button>
-              <p
-                className={`min-w-0 flex-1 text-sm ${
-                  done
-                    ? "text-zinc-400 line-through"
-                    : "font-medium text-zinc-800"
-                }`}
-              >
-                {task.title}
-              </p>
-              {task.due_date && (
-                <span
-                  className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] ${
-                    done
-                      ? "bg-zinc-100 text-zinc-400"
-                      : "bg-[#0F766E]/10 text-[#0F766E]"
-                  }`}
-                >
-                  Due {formatDay(task.due_date)}
-                </span>
-              )}
-              {done && (
-                <span className="flex shrink-0 items-center gap-1 text-[11px] font-medium text-[#0F766E]">
-                  <CheckCircle2 className="h-3.5 w-3.5" />
-                  Done
-                </span>
-              )}
+        {total > 0 ? (
+          <>
+            <div className="mt-4 flex items-center gap-3">
+              <div className="h-2 flex-1 overflow-hidden rounded-full bg-foreground/10">
+                <div
+                  className="h-full rounded-full bg-gradient-to-r from-[#0F766E] to-[#14a89d] transition-all duration-500"
+                  style={{ width: `${pct}%` }}
+                />
+              </div>
+              <span className="text-xs font-semibold tabular-nums text-primary">{pct}%</span>
             </div>
-          );
-        })}
-      </div>
-    </SectionCard>
+
+            <div className="mt-5 flex flex-col gap-1.5">
+              {tasks.map((task) => {
+                const done = task.status === "done";
+                return (
+                  <div
+                    key={task.id}
+                    className="group flex items-center gap-3 rounded-xl border border-transparent px-2 py-2.5 transition-colors hover:border-border hover:bg-foreground/[0.03] sm:px-3"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => onToggle(task.id)}
+                      title={done ? "Mark as not done" : "Mark as done"}
+                      className="shrink-0 text-foreground/40 transition-all hover:scale-110 hover:text-primary"
+                    >
+                      {done ? (
+                        <CheckCircle2 className="h-5 w-5 fill-primary text-white" />
+                      ) : (
+                        <Circle className="h-5 w-5" strokeWidth={1.5} />
+                      )}
+                    </button>
+                    <p
+                      className={cn(
+                        "min-w-0 flex-1 text-sm transition-colors",
+                        done ? "text-foreground/60 line-through" : "font-medium text-foreground"
+                      )}
+                    >
+                      {task.title}
+                    </p>
+                    {task.due_date && (
+                      <span
+                        className={cn(
+                          "hidden shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium sm:flex",
+                          done
+                            ? "border-border text-foreground/60"
+                            : "border-[#0F766E]/20 bg-[#0F766E]/10 text-primary"
+                        )}
+                      >
+                        <CalendarDays className="h-3 w-3" />
+                        {formatDay(task.due_date)}
+                      </span>
+                    )}
+                    {done && (
+                      <span className="shrink-0 text-[11px] font-semibold text-primary">Done</span>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </>
+        ) : (
+          <div className="mt-4 rounded-xl border border-dashed border-border bg-background/40 px-4 py-10 text-center">
+            <ListChecks className="mx-auto h-8 w-8 text-foreground/30" />
+            <p className="mt-3 text-sm font-medium text-foreground">No tasks assigned yet</p>
+            <p className="mt-1 text-xs text-foreground/60">
+              When your admin assigns work, it will appear here.
+            </p>
+          </div>
+        )}
+      </Card>
+    </div>
+  );
+}
+
+function CommitsTab({ commits }: { commits: DevCommit[] }) {
+  return (
+    <div className="flex flex-col gap-5">
+      <Card className="p-5 sm:p-6">
+        <CardTitle icon={<GitCommit className="h-4 w-4" />}>Commit your work</CardTitle>
+        <form action={submitCommit} className="mt-4 flex flex-col gap-3">
+          <input
+            name="title"
+            required
+            placeholder="What did you do? e.g. Finished the login page"
+            className="h-11 w-full rounded-xl border border-border bg-background px-3 text-sm text-foreground outline-none transition-shadow placeholder:text-foreground/40 focus:border-primary/40 focus:ring-2 focus:ring-primary/20"
+          />
+          <textarea
+            name="message"
+            rows={2}
+            placeholder="Details (optional)"
+            className="w-full rounded-xl border border-border bg-background px-3 py-2.5 text-sm text-foreground outline-none transition-shadow placeholder:text-foreground/40 focus:border-primary/40 focus:ring-2 focus:ring-primary/20"
+          />
+          <div className="flex justify-end">
+            <button
+              type="submit"
+              className="flex h-10 items-center gap-2 rounded-xl bg-gradient-to-r from-[#0F766E] to-[#14a89d] px-5 text-sm font-medium text-white shadow-lg shadow-[#0F766E]/25 transition-all hover:opacity-90 hover:shadow-[#0F766E]/40 active:scale-[0.98]"
+            >
+              Submit commit
+            </button>
+          </div>
+        </form>
+      </Card>
+
+      <Card className="p-5 sm:p-6">
+        <CardTitle icon={<GitCommit className="h-4 w-4" />}>
+          Your commits ({commits.length})
+        </CardTitle>
+        <div className="mt-4 flex flex-col gap-2.5">
+          {commits.length === 0 && (
+            <div className="rounded-xl border border-dashed border-border bg-background/40 px-4 py-10 text-center">
+              <GitCommit className="mx-auto h-8 w-8 text-foreground/30" />
+              <p className="mt-3 text-sm font-medium text-foreground">No commits yet</p>
+              <p className="mt-1 text-xs text-foreground/60">
+                Your first submission will show up here.
+              </p>
+            </div>
+          )}
+          {commits.map((commit) => {
+            const meta = STATUS_META[commit.status] ?? STATUS_META.pending;
+            return (
+              <div
+                key={commit.id}
+                className="rounded-xl border border-border bg-background/40 p-4 transition-colors"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-foreground">{commit.title}</p>
+                    {commit.message && (
+                      <p className="mt-0.5 text-xs text-foreground/60">{commit.message}</p>
+                    )}
+                  </div>
+                  <span
+                    className={cn(
+                      "flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold",
+                      meta.chip
+                    )}
+                  >
+                    <span className={cn("h-1.5 w-1.5 rounded-full", meta.dot)} />
+                    {meta.label}
+                  </span>
+                </div>
+                <div className="mt-3 flex items-center justify-between gap-2 border-t border-border/60 pt-2.5">
+                  <p className="text-[11px] text-foreground/60">{formatDate(commit.created_at)}</p>
+                  {commit.status === "approved" && (
+                    <p className="flex items-center gap-1 text-[11px] font-semibold text-emerald-500">
+                      <CheckCircle2 className="h-3.5 w-3.5" />
+                      Approved
+                    </p>
+                  )}
+                </div>
+                {commit.status === "needs_fix" && commit.feedback && (
+                  <div className="mt-3 flex gap-2.5 rounded-xl border border-red-500/20 bg-red-500/[0.06] p-3">
+                    <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-red-500" />
+                    <div>
+                      <p className="text-xs font-semibold text-red-500">Admin feedback</p>
+                      <p className="mt-1 whitespace-pre-line text-xs text-foreground/80">
+                        {commit.feedback}
+                      </p>
+                    </div>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </Card>
+    </div>
+  );
+}
+
+function MessagesTab({ messages }: { messages: DevMessage[] }) {
+  return (
+    <div className="flex flex-col gap-5">
+      <Card className="flex min-h-[420px] flex-col p-5 sm:p-6">
+        <CardTitle icon={<MessageSquare className="h-4 w-4" />}>Messages</CardTitle>
+
+        <div className="mt-4 flex flex-1 flex-col gap-2.5 overflow-y-auto pr-1">
+          {messages.length === 0 && (
+            <div className="m-auto rounded-xl border border-dashed border-border bg-background/40 px-4 py-8 text-center">
+              <MessageSquare className="mx-auto h-8 w-8 text-foreground/30" />
+              <p className="mt-3 text-sm font-medium text-foreground">No messages yet</p>
+              <p className="mt-1 text-xs text-foreground/60">Say hello to your admin below.</p>
+            </div>
+          )}
+          {messages.map((message) => {
+            const fromAdmin = message.sender === "admin";
+            return (
+              <div
+                key={message.id}
+                className={cn("flex flex-col", fromAdmin ? "items-start" : "items-end")}
+              >
+                <div
+                  className={cn(
+                    "max-w-[85%] rounded-2xl px-4 py-2.5 text-sm",
+                    fromAdmin
+                      ? "rounded-tl-md border border-[#0F766E]/30 bg-gradient-to-br from-[#0F766E] to-[#14a89d] text-white shadow-lg shadow-[#0F766E]/20"
+                      : "rounded-tr-md border border-border bg-foreground/[0.05] text-foreground"
+                  )}
+                >
+                  <p className="whitespace-pre-line">{message.body}</p>
+                  <p
+                    className={cn(
+                      "mt-1.5 text-[10px] font-medium",
+                      fromAdmin ? "text-white/70" : "text-foreground/60"
+                    )}
+                  >
+                    {formatDate(message.created_at)}
+                    {fromAdmin ? " · Admin" : " · You"}
+                  </p>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        <form action={sendDevMessage} className="mt-5 flex items-end gap-2 border-t border-border/60 pt-4">
+          <textarea
+            name="body"
+            required
+            rows={2}
+            placeholder="Message the admin…"
+            className="flex-1 rounded-xl border border-border bg-background px-3 py-2.5 text-sm text-foreground outline-none transition-shadow placeholder:text-foreground/40 focus:border-primary/40 focus:ring-2 focus:ring-primary/20"
+          />
+          <button
+            type="submit"
+            title="Send"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-r from-[#0F766E] to-[#14a89d] text-white shadow-lg shadow-[#0F766E]/25 transition-all hover:opacity-90 active:scale-95"
+          >
+            <Send className="h-4 w-4" />
+          </button>
+        </form>
+      </Card>
+    </div>
   );
 }
 
@@ -179,182 +751,202 @@ export function DevDashboard({
   messages: DevMessage[];
   tasks: DevTask[];
 }) {
-  return (
-    <main className="min-h-screen bg-zinc-100 pb-16">
-      <div className="h-1.5 bg-[#0F766E]" />
+  const [tab, setTab] = useState<Tab>("overview");
+  const [tasksState, setTasksState] = useState<DevTask[]>(tasks);
 
-      <div className="mx-auto max-w-3xl px-4 pt-8">
-        <header className="flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
+  const handleToggle = (taskId: number) => {
+    const fd = new FormData();
+    fd.set("id", String(taskId));
+    void toggleDevTaskDone(fd);
+    setTasksState((current) =>
+      current.map((t) =>
+        t.id === taskId
+          ? { ...t, status: t.status === "done" ? "not_started" : "done" }
+          : t
+      )
+    );
+  };
+
+  const counts: Record<Tab, number> = {
+    overview: 0,
+    tasks: tasks.length,
+    commits: commits.length,
+    messages: messages.length,
+  };
+
+  return (
+    <main className="relative min-h-screen overflow-x-hidden bg-background">
+      <div className="pointer-events-none fixed inset-0 grid-pattern opacity-50 [mask-image:radial-gradient(ellipse_70%_50%_at_50%_0%,black,transparent)]" />
+
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-60 flex-col border-r border-border bg-background/80 backdrop-blur-xl lg:flex">
+        <div className="flex items-center gap-2.5 px-5 pb-4 pt-6">
+          <div className="rounded-xl bg-gradient-to-br from-[#0F766E] to-[#14a89d] p-[2px]">
             <Image
               src="/brand/logo.png"
               alt="Rexalab"
-              width={36}
-              height={36}
-              className="h-9 w-9 rounded-lg"
+              width={32}
+              height={32}
+              className="h-8 w-8 rounded-[9px] bg-white object-contain"
             />
-            <div>
-              <h1 className="text-lg font-semibold text-zinc-900">{name}</h1>
-              <p className="text-xs text-zinc-500">{email}</p>
-            </div>
           </div>
-          <div className="flex items-center gap-2">
-            <Link
-              href="/"
-              className="text-xs text-zinc-400 hover:text-[#0F766E]"
-            >
-              rexalab.com
-            </Link>
+          <div>
+            <p className="text-sm font-bold tracking-tight text-foreground">Rexalab</p>
+            <p className="text-[10px] font-medium uppercase tracking-widest text-primary">
+              Developer
+            </p>
+          </div>
+        </div>
+
+        <nav className="mt-2 flex-1 space-y-1 px-3">
+          {NAV_ITEMS.map((item) => {
+            const Icon = item.icon;
+            const active = tab === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setTab(item.id)}
+                className={cn(
+                  "flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors",
+                  active
+                    ? "bg-[#0F766E]/10 text-[#0F766E]"
+                    : "text-foreground/60 hover:bg-foreground/5 hover:text-foreground"
+                )}
+              >
+                <Icon className="h-[18px] w-[18px]" />
+                {item.label}
+                {counts[item.id] > 0 && (
+                  <span
+                    className={cn(
+                      "ml-auto rounded-full px-2 py-0.5 text-[10px] font-bold tabular-nums",
+                      active ? "bg-[#0F766E]/15 text-[#0F766E]" : "bg-foreground/10 text-foreground/60"
+                    )}
+                  >
+                    {counts[item.id]}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </nav>
+
+        <div className="space-y-2 border-t border-border p-3">
+          <Link
+            href="/"
+            className="flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium text-foreground/60 transition-colors hover:bg-foreground/5 hover:text-foreground"
+          >
+            <Sparkles className="h-3.5 w-3.5 text-primary" />
+            rexalab.com
+          </Link>
+          <button
+            type="button"
+            onClick={() => void devLogout()}
+            className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium text-foreground/60 transition-colors hover:bg-red-500/10 hover:text-red-500"
+          >
+            <LogOut className="h-3.5 w-3.5" />
+            Sign out
+          </button>
+        </div>
+      </aside>
+
+      <div className="lg:pl-60">
+        <header className="sticky top-0 z-30 border-b border-border bg-background/80 backdrop-blur-xl">
+          <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
+            <div className="flex items-center gap-2.5 lg:hidden">
+              <div className="rounded-lg bg-gradient-to-br from-[#0F766E] to-[#14a89d] p-[1.5px]">
+                <Image
+                  src="/brand/logo.png"
+                  alt="Rexalab"
+                  width={28}
+                  height={28}
+                  className="h-7 w-7 rounded-[7px] bg-white object-contain"
+                />
+              </div>
+              <div>
+                <p className="text-sm font-bold leading-tight tracking-tight text-foreground">
+                  Rexalab
+                </p>
+                <p className="text-[10px] leading-tight text-foreground/50">{name.split(" ")[0]}</p>
+              </div>
+            </div>
+            <p className="hidden text-sm text-foreground/60 lg:block">
+              <span className="font-semibold text-foreground">{name}</span>
+              <span className="mx-2">·</span>
+              {email}
+            </p>
             <button
               type="button"
               onClick={() => void devLogout()}
-              className="flex items-center gap-1.5 rounded-lg border border-zinc-200 px-3 py-1.5 text-xs font-medium text-zinc-600 hover:bg-white"
+              className="flex items-center gap-1.5 rounded-lg border border-border bg-background/60 px-3 py-1.5 text-xs font-medium text-foreground/70 transition-colors hover:border-primary/30 hover:text-primary lg:hidden"
             >
               <LogOut className="h-3.5 w-3.5" />
               Sign out
             </button>
           </div>
+
+          <nav className="mx-auto flex max-w-5xl gap-1 overflow-x-auto px-4 pb-2 lg:hidden">
+            {NAV_ITEMS.map((item) => {
+              const Icon = item.icon;
+              const active = tab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setTab(item.id)}
+                  className={cn(
+                    "flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors",
+                    active
+                      ? "bg-[#0F766E] text-white shadow-lg shadow-[#0F766E]/30"
+                      : "bg-foreground/5 text-foreground/60"
+                  )}
+                >
+                  <Icon className="h-3.5 w-3.5" />
+                  {item.label}
+                  {counts[item.id] > 0 && (
+                    <span
+                      className={cn(
+                        "rounded-full px-1.5 text-[10px] font-bold",
+                        active ? "bg-white/20" : "bg-foreground/10"
+                      )}
+                    >
+                      {counts[item.id]}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </nav>
         </header>
 
-        <div className="mt-8 flex flex-col gap-5">
-          <TasksSection initialTasks={tasks} />
-
-          <SectionCard>
-            <SectionTitle icon={<GitCommit className="h-4 w-4 text-[#0F766E]" />}>
-              Commit your work
-            </SectionTitle>
-            <form action={submitCommit} className="mt-4 flex flex-col gap-3">
-              <input
-                name="title"
-                required
-                placeholder="What did you do? e.g. Finished the login page"
-                className="h-11 w-full rounded-xl border border-zinc-200 bg-white px-3 text-sm outline-none placeholder:text-zinc-400 focus:border-[#0F766E]"
-              />
-              <textarea
-                name="message"
-                rows={2}
-                placeholder="Details (optional)"
-                className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm outline-none placeholder:text-zinc-400 focus:border-[#0F766E]"
-              />
-              <div className="flex justify-end">
-                <button
-                  type="submit"
-                  className="h-10 rounded-xl bg-[#0F766E] px-4 text-sm font-medium text-white transition-opacity hover:opacity-90"
-                >
-                  Submit commit
-                </button>
-              </div>
-            </form>
-          </SectionCard>
-
-          <SectionCard>
-            <div className="flex items-center justify-between">
-              <SectionTitle icon={<GitCommit className="h-4 w-4 text-[#0F766E]" />}>
-                Your commits ({commits.length})
-              </SectionTitle>
-            </div>
-            <div className="mt-3 flex flex-col gap-2">
-              {commits.length === 0 && (
-                <p className="text-sm text-zinc-400">No commits yet.</p>
+        <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-8">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={tab}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.18, ease: "easeOut" }}
+            >
+              {tab === "overview" && (
+                <OverviewTab
+                  name={name}
+                  email={email}
+                  tasks={tasksState}
+                  commits={commits}
+                  messages={messages}
+                  onNavigate={setTab}
+                />
               )}
-              {commits.map((commit) => (
-                <div
-                  key={commit.id}
-                  className="rounded-xl border border-zinc-100 p-3"
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0">
-                      <p className="text-sm font-medium text-zinc-800">
-                        {commit.title}
-                      </p>
-                      {commit.message && (
-                        <p className="mt-0.5 text-xs text-zinc-500">
-                          {commit.message}
-                        </p>
-                      )}
-                    </div>
-                    <Badge variant={STATUS_VARIANT[commit.status] ?? "neutral"}>
-                      {STATUS_LABEL[commit.status] ?? commit.status}
-                    </Badge>
-                  </div>
-                  <div className="mt-2 flex items-center justify-between gap-2">
-                    <p className="text-[11px] text-zinc-400">
-                      {formatDate(commit.created_at)}
-                    </p>
-                    {commit.status === "approved" && (
-                      <p className="flex items-center gap-1 text-[11px] font-medium text-green-600">
-                        <CheckCircle2 className="h-3.5 w-3.5" />
-                        Approved
-                      </p>
-                    )}
-                  </div>
-                  {commit.status === "needs_fix" && commit.feedback && (
-                    <div className="mt-2 rounded-lg bg-red-50 p-3">
-                      <p className="flex items-center gap-1 text-xs font-semibold text-red-700">
-                        <AlertTriangle className="h-3.5 w-3.5" />
-                        Admin feedback
-                      </p>
-                      <p className="mt-1 whitespace-pre-line text-xs text-red-600">
-                        {commit.feedback}
-                      </p>
-                    </div>
-                  )}
-                </div>
-              ))}
-            </div>
-          </SectionCard>
+              {tab === "tasks" && <TasksTab tasks={tasksState} onToggle={handleToggle} />}
+              {tab === "commits" && <CommitsTab commits={commits} />}
+              {tab === "messages" && <MessagesTab messages={messages} />}
+            </motion.div>
+          </AnimatePresence>
 
-          <SectionCard>
-            <SectionTitle icon={<MessageSquare className="h-4 w-4 text-[#0F766E]" />}>
-              Messages
-            </SectionTitle>
-
-            <div className="mt-4 flex flex-col gap-2">
-              {messages.length === 0 && (
-                <p className="text-sm text-zinc-400">No messages yet.</p>
-              )}
-              {messages.map((message) => (
-                <div
-                  key={message.id}
-                  className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-sm ${
-                    message.sender === "admin"
-                      ? "bg-[#0F766E] text-white"
-                      : "ml-auto bg-zinc-100 text-zinc-700"
-                  }`}
-                >
-                  <p className="whitespace-pre-line">{message.body}</p>
-                  <p
-                    className={`mt-1 text-[11px] ${
-                      message.sender === "admin"
-                        ? "text-white/70"
-                        : "text-zinc-400"
-                    }`}
-                  >
-                    {formatDate(message.created_at)}
-                    {message.sender === "admin" ? " · Admin" : " · You"}
-                  </p>
-                </div>
-              ))}
-            </div>
-
-            <form action={sendDevMessage} className="mt-4 flex flex-col gap-3">
-              <textarea
-                name="body"
-                required
-                rows={2}
-                placeholder="Message the admin…"
-                className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm outline-none placeholder:text-zinc-400 focus:border-[#0F766E]"
-              />
-              <div className="flex justify-end">
-                <button
-                  type="submit"
-                  className="h-9 rounded-xl border border-zinc-200 px-4 text-sm font-medium text-zinc-700 hover:bg-white"
-                >
-                  Send
-                </button>
-              </div>
-            </form>
-          </SectionCard>
+          <p className="mt-10 flex items-center justify-center gap-1.5 text-center text-[11px] text-foreground/50">
+            <Sparkles className="h-3 w-3 text-primary" />
+            Built by Rexalab Technologies
+          </p>
         </div>
       </div>
     </main>
