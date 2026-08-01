@@ -6,9 +6,12 @@ import * as z from "zod";
 import sql from "@/lib/db";
 import { createDevSession, deleteDevSession } from "@/lib/dev-session";
 import { getDevIdentity } from "@/lib/dev-dal";
+import { sendDevLoginEmail } from "@/lib/email";
+
+const SITE = process.env.NEXT_PUBLIC_SITE_URL ?? "https://rexalab.com";
 
 const LoginSchema = z.object({
-  email: z.email(),
+  login: z.string().min(1),
   password: z.string().min(1),
 });
 
@@ -19,7 +22,7 @@ export async function devLogin(
   formData: FormData
 ): Promise<DevLoginState> {
   const parsed = LoginSchema.safeParse({
-    email: formData.get("email"),
+    login: formData.get("login"),
     password: formData.get("password"),
   });
 
@@ -27,10 +30,12 @@ export async function devLogin(
     return { error: "Invalid email or password." };
   }
 
-  const { email, password } = parsed.data;
+  const { login, password } = parsed.data;
 
-  const rows = await sql<{ id: number; password_hash: string | null; status: string }[]>`
-    SELECT id, password_hash, status FROM developers WHERE email = ${email} LIMIT 1
+  const rows = await sql<{ id: number; name: string; email: string; password_hash: string | null; status: string }[]>`
+    SELECT id, name, email, password_hash, status FROM developers
+    WHERE email = ${login} OR username = ${login}
+    LIMIT 1
   `;
   const dev = rows[0];
 
@@ -49,7 +54,14 @@ export async function devLogin(
     return { error: "Your account has not been activated yet." };
   }
 
-  await createDevSession(dev.id, email);
+  await createDevSession(dev.id, dev.email);
+
+  await sendDevLoginEmail({
+    to: dev.email,
+    name: dev.name,
+    dashboardUrl: `${SITE}/dev`,
+  });
+
   redirect("/dev");
 }
 
