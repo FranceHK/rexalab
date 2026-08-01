@@ -24,14 +24,9 @@ export async function signContract(
 ): Promise<SignState> {
   const teamMemberId = num(formData, "team_member_id");
   const photoData = str(formData, "photo_data");
-  const fingerprintData = str(formData, "fingerprint_data");
-  const fingerprintHash = str(formData, "fingerprint_hash");
 
   if (!teamMemberId) return { error: "Missing contract." };
   if (!photoData) return { error: "Please upload your photo." };
-  if (!fingerprintData || !fingerprintHash) {
-    return { error: "Please place your fingerprint on the sensor." };
-  }
 
   const members = await sql<{ id: number }[]>`
     SELECT id FROM team_members WHERE id = ${teamMemberId} LIMIT 1
@@ -46,15 +41,13 @@ export async function signContract(
     await sql`
       UPDATE contract_signatures SET
         photo_data = ${photoData},
-        fingerprint_data = ${fingerprintData},
-        fingerprint_hash = ${fingerprintHash},
         signed_at = now()
       WHERE id = ${existing[0].id}
     `;
   } else {
     await sql`
-      INSERT INTO contract_signatures (team_member_id, photo_data, fingerprint_data, fingerprint_hash)
-      VALUES (${teamMemberId}, ${photoData}, ${fingerprintData}, ${fingerprintHash})
+      INSERT INTO contract_signatures (team_member_id, photo_data)
+      VALUES (${teamMemberId}, ${photoData})
     `;
   }
 
@@ -72,7 +65,7 @@ const RegisterSchema = z.object({
   confirm: z.string().min(1),
 });
 
-export type RegisterState = { error?: string } | undefined;
+export type RegisterState = { error?: string; ok?: boolean } | undefined;
 
 export async function registerAfterContract(
   _state: RegisterState,
@@ -96,15 +89,14 @@ export async function registerAfterContract(
     return { error: "Passwords do not match." };
   }
 
-  const existing = await sql<{ id: number; email: string }[]>`
-    SELECT id, email FROM developers WHERE email = ${email} OR username = ${username} LIMIT 1
+  const existing = await sql<{ id: number }[]>`
+    SELECT id FROM developers WHERE email = ${email} OR username = ${username} LIMIT 1
   `;
-  const dev = existing[0];
 
   const passwordHash = await bcrypt.hash(password, 10);
 
   let devId: number;
-  if (dev) {
+  if (existing[0]) {
     await sql`
       UPDATE developers SET
         name = ${username},
@@ -115,9 +107,9 @@ export async function registerAfterContract(
         invite_token = NULL,
         team_member_id = ${team_member_id},
         updated_at = now()
-      WHERE id = ${dev.id}
+      WHERE id = ${existing[0].id}
     `;
-    devId = dev.id;
+    devId = existing[0].id;
   } else {
     const rows = await sql<{ id: number }[]>`
       INSERT INTO developers (team_member_id, name, username, email, password_hash, status)
