@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { Menu, Moon, Sun, X } from "lucide-react";
 import { useTheme } from "next-themes";
@@ -52,7 +53,7 @@ export function Navbar() {
             scrolled && "glass shadow-lg shadow-black/5"
           )}
         >
-          <a href="#home" className="flex items-center gap-2 text-xl font-bold tracking-tight">
+          <Link href="/" className="flex items-center gap-2 text-xl font-bold tracking-tight">
             <Image
               src="/brand/logo.png"
               alt="Rexalab"
@@ -62,7 +63,7 @@ export function Navbar() {
               className="h-8 w-8"
             />
             Rexalab
-          </a>
+          </Link>
 
           <nav className="hidden items-center gap-1 lg:flex">
             {navLinks.map((link) => (
@@ -99,7 +100,7 @@ export function Navbar() {
             >
               <WhatsappIcon className="h-5 w-5" />
             </a>
-            <Button href="#contact" size="sm">
+            <Button href="/contact" size="sm">
               Get Started
             </Button>
           </div>
@@ -143,7 +144,7 @@ export function Navbar() {
               <WhatsappIcon className="h-4 w-4" />
               Chat on WhatsApp
             </a>
-            <Button href="#contact" size="sm" className="mt-2 justify-center">
+            <Button href="/contact" size="sm" className="mt-2 justify-center">
               Get Started
             </Button>
           </motion.div>

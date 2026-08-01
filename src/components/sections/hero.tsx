@@ -80,13 +80,13 @@ export function Hero({ background }: { background?: ReactNode }) {
 
           <div className="mt-10 flex flex-col items-center gap-4 sm:flex-row">
             <span className="hero-cta">
-              <Button href="#contact" size="lg">
+              <Button href="/contact" size="lg">
                 Get Started
                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
               </Button>
             </span>
             <span className="hero-cta">
-              <Button href="#contact" size="lg" variant="secondary">
+              <Button href="/contact" size="lg" variant="secondary">
                 <Calendar className="h-4 w-4" />
                 Book Consultation
               </Button>

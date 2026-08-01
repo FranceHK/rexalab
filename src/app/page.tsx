@@ -4,18 +4,21 @@ import { Footer } from "@/components/layout/footer";
 import { Hero } from "@/components/sections/hero";
 import { HeroVideoBackground } from "@/components/hero-video-background";
 import { TrustedBy } from "@/components/sections/trusted-by";
-import { About } from "@/components/sections/about";
 import { Services } from "@/components/sections/services";
-import { Industries } from "@/components/sections/industries";
-import { Process } from "@/components/sections/process";
-import { TechStack } from "@/components/sections/tech-stack";
-import { WhyChooseUs } from "@/components/sections/why-choose-us";
+import { Products } from "@/components/sections/products";
 import { Portfolio } from "@/components/sections/portfolio";
 import { Stats } from "@/components/sections/stats";
 import { Testimonials } from "@/components/sections/testimonials";
 import { Faq } from "@/components/sections/faq";
 import { Cta } from "@/components/sections/cta";
-import { Contact } from "@/components/sections/contact";
+import { buildMetadata } from "@/lib/seo";
+
+export const metadata = buildMetadata({
+  title: "Rexalab Technologies | Software, Mobile, Cloud & AI Development",
+  description:
+    "Rexalab designs, develops, deploys and manages digital solutions — mobile, web, desktop, cloud and AI — for businesses, organizations and governments worldwide. Start your project today.",
+  path: "/",
+});
 
 export default function Home() {
   return (
@@ -24,18 +27,13 @@ export default function Home() {
       <main className="flex-1">
         <Hero background={<HeroVideoBackground />} />
         <TrustedBy />
-        <About />
         <Services />
-        <Industries />
-        <Process />
-        <TechStack />
-        <WhyChooseUs />
+        <Products />
         <Portfolio />
         <Stats />
         <Testimonials />
         <Faq />
         <Cta />
-        <Contact />
       </main>
       <Footer />
       <Script

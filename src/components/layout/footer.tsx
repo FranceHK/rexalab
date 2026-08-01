@@ -1,6 +1,7 @@
 "use client";
 
 import { Zap, Mail, MapPin, Phone, ArrowRight } from "lucide-react";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import {
   TwitterIcon,
@@ -10,20 +11,30 @@ import {
 } from "@/components/ui/social-icons";
 
 const footerLinks = {
-  Company: ["About", "Careers", "Portfolio", "Contact"],
+  Company: [
+    { label: "About", href: "/about" },
+    { label: "Services", href: "/services" },
+    { label: "Products", href: "/products" },
+    { label: "Contact", href: "/contact" },
+  ],
   Services: [
-    "Software Development",
-    "Mobile Apps",
-    "Cloud Solutions",
-    "Artificial Intelligence",
+    { label: "Software Development", href: "/services" },
+    { label: "Mobile Apps", href: "/services" },
+    { label: "Cloud Solutions", href: "/services" },
+    { label: "Artificial Intelligence", href: "/services" },
   ],
   Products: [
-    "AgentHub",
-    "HotspotX",
-    "SafiriCargo",
-    "Rexalab Cloud",
+    { label: "AgentHub", href: "/products" },
+    { label: "HotspotX", href: "/products" },
+    { label: "SafiriCargo", href: "/products" },
+    { label: "Rexalab Cloud", href: "/products" },
   ],
-  Resources: ["Blog", "Case Studies", "Documentation", "Support"],
+  Resources: [
+    { label: "Blog", href: "/#blog" },
+    { label: "Case Studies", href: "/#case-studies" },
+    { label: "Documentation", href: "/#documentation" },
+    { label: "Support", href: "/contact" },
+  ],
 };
 
 const socials = [
@@ -39,12 +50,12 @@ export function Footer() {
       <div className="mx-auto max-w-7xl px-6 py-20">
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
           <div className="lg:col-span-4">
-            <a href="#home" className="flex items-center gap-2 text-lg font-semibold tracking-tight">
+            <Link href="/" className="flex items-center gap-2 text-lg font-semibold tracking-tight">
               <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-white">
                 <Zap className="h-5 w-5" fill="currentColor" />
               </span>
               Rexalab
-            </a>
+            </Link>
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-foreground/60">
               Building the Future Through Technology. We design, develop, deploy
               and manage digital solutions for businesses, organizations and
@@ -83,12 +94,12 @@ export function Footer() {
                 <h4 className="text-sm font-semibold text-foreground">{heading}</h4>
                 <ul className="mt-4 space-y-3">
                   {links.map((link) => (
-                    <li key={link}>
+                    <li key={link.label}>
                       <a
-                        href="#"
+                        href={link.href}
                         className="text-sm text-foreground/60 transition-colors hover:text-primary"
                       >
-                        {link}
+                        {link.label}
                       </a>
                     </li>
                   ))}

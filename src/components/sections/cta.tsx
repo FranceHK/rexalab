@@ -32,7 +32,7 @@ export function Cta() {
             </p>
             <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
               <Button
-                href="#contact"
+                href="/contact"
                 size="lg"
                 className="bg-white text-dark hover:shadow-xl hover:shadow-black/20"
               >
@@ -40,7 +40,7 @@ export function Cta() {
                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
               </Button>
               <Button
-                href="#contact"
+                href="/contact"
                 size="lg"
                 variant="outline"
                 className="border-white/30 text-white hover:border-white/60 hover:bg-white/10"
