@@ -124,8 +124,14 @@ export function DevelopersManager({
             <Card key={dev.id} className="flex flex-col p-4">
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-semibold text-[var(--bos-text)]">
-                    {dev.name}
+                  <p className="flex items-center gap-2 text-sm font-semibold text-[var(--bos-text)]">
+                    <span
+                      className={`h-2 w-2 shrink-0 rounded-full ${
+                        dev.status === "active" ? "bg-green-500" : "bg-gray-300"
+                      }`}
+                      title={dev.status === "active" ? "Active" : "Not active"}
+                    />
+                    <span className="truncate">{dev.name}</span>
                   </p>
                   <p className="truncate text-xs text-[var(--bos-text-2)]">
                     {dev.email}
