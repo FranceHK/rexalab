@@ -220,15 +220,60 @@ export function DevelopersManager({
       </div>
 
       {tab === "developers" && (
-        <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          {developers.map((dev) => (
-            <DeveloperCard
-              key={dev.id}
-              dev={dev}
-              onToggle={() => void handleToggleStatus(dev)}
-              onResend={() => void handleResendInvite(dev)}
-            />
-          ))}
+        <div className="flex flex-col gap-8">
+          {ROLE_GROUPS.map((group) => {
+            const members = developers.filter((d) => d.role === group.key);
+            if (members.length === 0) return null;
+            return (
+              <section key={group.key}>
+                <div className="flex items-center gap-2">
+                  <h3 className="text-sm font-semibold text-[var(--bos-text)]">
+                    {group.label}
+                  </h3>
+                  <span className="rounded-full bg-[var(--bos-border)]/50 px-2 py-0.5 text-xs text-[var(--bos-text-2)]">
+                    {members.length}
+                  </span>
+                </div>
+                <div className="mt-3 grid grid-cols-1 items-start gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                  {members.map((dev) => (
+                    <DeveloperCard
+                      key={dev.id}
+                      dev={dev}
+                      onToggle={() => void handleToggleStatus(dev)}
+                      onResend={() => void handleResendInvite(dev)}
+                    />
+                  ))}
+                </div>
+              </section>
+            );
+          })}
+
+          {(() => {
+            const unassigned = developers.filter((d) => !d.role);
+            if (unassigned.length === 0) return null;
+            return (
+              <section>
+                <div className="flex items-center gap-2">
+                  <h3 className="text-sm font-semibold text-[var(--bos-text)]">
+                    No team role
+                  </h3>
+                  <span className="rounded-full bg-[var(--bos-border)]/50 px-2 py-0.5 text-xs text-[var(--bos-text-2)]">
+                    {unassigned.length}
+                  </span>
+                </div>
+                <div className="mt-3 grid grid-cols-1 items-start gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                  {unassigned.map((dev) => (
+                    <DeveloperCard
+                      key={dev.id}
+                      dev={dev}
+                      onToggle={() => void handleToggleStatus(dev)}
+                      onResend={() => void handleResendInvite(dev)}
+                    />
+                  ))}
+                </div>
+              </section>
+            );
+          })()}
         </div>
       )}
 
