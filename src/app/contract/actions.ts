@@ -1,10 +1,8 @@
 "use server";
 
-import { redirect } from "next/navigation";
 import bcrypt from "bcryptjs";
 import * as z from "zod";
 import sql from "@/lib/db";
-import { createDevSession } from "@/lib/dev-session";
 
 function str(formData: FormData, key: string) {
   const value = formData.get(key);
@@ -95,7 +93,6 @@ export async function registerAfterContract(
 
   const passwordHash = await bcrypt.hash(password, 10);
 
-  let devId: number;
   if (existing[0]) {
     await sql`
       UPDATE developers SET
@@ -109,52 +106,12 @@ export async function registerAfterContract(
         updated_at = now()
       WHERE id = ${existing[0].id}
     `;
-    devId = existing[0].id;
   } else {
-    const rows = await sql<{ id: number }[]>`
+    await sql`
       INSERT INTO developers (team_member_id, name, username, email, password_hash, status)
       VALUES (${team_member_id}, ${username}, ${username}, ${email}, ${passwordHash}, 'active')
-      RETURNING id
     `;
-    devId = rows[0].id;
   }
 
-  await createDevSession(devId, email);
-  redirect("/dev");
-}
-
-export type VerifyState = { matched?: boolean; error?: string } | undefined;
-
-export async function verifySignature(
-  _state: VerifyState,
-  formData: FormData
-): Promise<VerifyState> {
-  const teamMemberId = num(formData, "team_member_id");
-  const fingerprintHash = str(formData, "fingerprint_hash");
-
-  if (!teamMemberId || !fingerprintHash) {
-    return { error: "Please place your fingerprint on the sensor." };
-  }
-
-  const rows = await sql<{ fingerprint_hash: string | null }[]>`
-    SELECT fingerprint_hash FROM contract_signatures
-    WHERE team_member_id = ${teamMemberId} LIMIT 1
-  `;
-  const stored = rows[0];
-
-  if (!stored?.fingerprint_hash) {
-    return { error: "This contract has not been signed yet." };
-  }
-
-  const distance = hammingDistance(stored.fingerprint_hash, fingerprintHash);
-  return { matched: distance <= 12 };
-}
-
-function hammingDistance(a: string, b: string) {
-  let distance = 0;
-  const max = Math.max(a.length, b.length);
-  for (let i = 0; i < max; i++) {
-    if (a[i] !== b[i]) distance++;
-  }
-  return distance;
+  return { ok: true };
 }
