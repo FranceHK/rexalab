@@ -4,7 +4,6 @@ import sql from "@/lib/db";
 import { ROLE_LABEL } from "@/app/admin/(protected)/teams/constants";
 import { ContractPrintButton } from "./print-button";
 import { ContractSigning } from "../contract-signing";
-import { SignatureVerify } from "../signature-verify";
 
 type MemberRow = {
   id: number;
@@ -16,7 +15,6 @@ type MemberRow = {
 
 type SignatureRow = {
   photo_data: string | null;
-  fingerprint_data: string | null;
   signed_at: string;
 };
 
@@ -45,7 +43,7 @@ export default async function ContractPage({
   if (!member) notFound();
 
   const signatureRows = await sql<SignatureRow[]>`
-    SELECT photo_data, fingerprint_data, signed_at
+    SELECT photo_data, signed_at
     FROM contract_signatures
     WHERE team_member_id = ${Number(id)}
     LIMIT 1
@@ -136,19 +134,12 @@ export default async function ContractPage({
                 Contractor signature
               </p>
               {signed ? (
-                <div className="mt-3 flex items-end gap-3">
+                <div className="mt-3">
                   {signature!.photo_data && (
                     <img
                       src={signature!.photo_data}
                       alt={`${member.name} photo`}
                       className="h-20 w-20 rounded-lg border border-gray-200 object-cover"
-                    />
-                  )}
-                  {signature!.fingerprint_data && (
-                    <img
-                      src={signature!.fingerprint_data}
-                      alt="Fingerprint"
-                      className="h-20 w-20 rounded-lg border border-gray-200 bg-white object-cover"
                     />
                   )}
                 </div>
@@ -198,11 +189,6 @@ export default async function ContractPage({
           teamMemberId={member.id}
           name={member.name}
           memberEmail={member.email}
-        />
-        <SignatureVerify
-          teamMemberId={member.id}
-          signed={signed}
-          fingerprintImage={signature?.fingerprint_data ?? undefined}
         />
       </div>
     </div>
