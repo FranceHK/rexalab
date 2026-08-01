@@ -13,6 +13,7 @@ import {
   PenTool,
   Wallet,
   Box,
+  Code,
   Headphone,
   Chart2,
   TrendUp,
@@ -45,7 +46,13 @@ export const NAV_ITEMS: NavItem[] = [
     status: "live",
   },
   { label: "Tasks", href: "/admin/tasks", icon: TaskSquare, status: "live" },
-  { label: "Teams", href: "/admin/teams", icon: People, status: "soon" },
+  { label: "Teams", href: "/admin/teams", icon: People, status: "live" },
+  {
+    label: "Developers",
+    href: "/admin/developers",
+    icon: Code,
+    status: "live",
+  },
   { label: "Calendar", href: "/admin/calendar", icon: Calendar, status: "soon" },
   { label: "Invoices", href: "/admin/invoices", icon: Receipt, status: "live" },
   {

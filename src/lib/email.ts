@@ -116,6 +116,102 @@ export async function sendLeadNotification(lead: Lead) {
   });
 }
 
+export async function sendContractEmail(input: {
+  to: string;
+  name: string;
+  role: string;
+  contractUrl: string;
+}) {
+  const resend = getResendClient();
+  if (!resend) {
+    console.warn("RESEND_API_KEY not set — skipping contract email");
+    return;
+  }
+
+  const body = `
+    <h2 style="margin:0 0 4px;font-size:18px;color:#0f172a;">Work contract for ${escapeHtml(input.name)}</h2>
+    <p style="margin:0 0 20px;color:#71717a;">Rexalab has prepared your work contract. Review it and sign when ready.</p>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-bottom:20px;">
+      ${detailRow("Name", escapeHtml(input.name))}
+      ${detailRow("Role", escapeHtml(input.role))}
+    </table>
+    <p style="margin:0 0 12px;color:#18181b;">Open your contract here:</p>
+    <p style="margin:0;">
+      <a href="${input.contractUrl}" style="display:inline-block;background:#0F766E;color:#ffffff;text-decoration:none;font-weight:600;padding:12px 20px;border-radius:10px;">Open my contract</a>
+    </p>
+    <p style="margin:20px 0 0;color:#71717a;font-size:13px;">If the button doesn't work, copy this link into your browser: <span style="color:#18181b;">${input.contractUrl}</span></p>
+  `;
+
+  return resend.emails.send({
+    from: FROM,
+    to: input.to,
+    subject: `Your work contract — Rexalab Technologies`,
+    html: emailLayout(body),
+  });
+}
+
+export async function sendDeveloperInvite(input: {
+  to: string;
+  name: string;
+  inviteUrl: string;
+}) {
+  const resend = getResendClient();
+  if (!resend) {
+    console.warn("RESEND_API_KEY not set — skipping developer invite email");
+    return;
+  }
+
+  const body = `
+    <h2 style="margin:0 0 4px;font-size:18px;color:#0f172a;">You're invited to join Rexalab</h2>
+    <p style="margin:0 0 20px;color:#71717a;">${escapeHtml(input.name)}, you have been invited to join the Rexalab team as a developer.</p>
+    <p style="margin:0 0 12px;color:#18181b;">Accept the invitation to set up your developer account:</p>
+    <p style="margin:0;">
+      <a href="${input.inviteUrl}" style="display:inline-block;background:#0F766E;color:#ffffff;text-decoration:none;font-weight:600;padding:12px 20px;border-radius:10px;">Accept invitation</a>
+    </p>
+    <p style="margin:20px 0 0;color:#71717a;font-size:13px;">If the button doesn't work, copy this link into your browser: <span style="color:#18181b;">${input.inviteUrl}</span></p>
+  `;
+
+  return resend.emails.send({
+    from: FROM,
+    to: input.to,
+    subject: `You're invited to join Rexalab — accept your developer account`,
+    html: emailLayout(body),
+  });
+}
+
+export async function sendDeveloperFixRequest(input: {
+  to: string;
+  name: string;
+  commitTitle: string;
+  feedback: string;
+  portalUrl: string;
+}) {
+  const resend = getResendClient();
+  if (!resend) {
+    console.warn("RESEND_API_KEY not set — skipping developer fix request email");
+    return;
+  }
+
+  const body = `
+    <h2 style="margin:0 0 4px;font-size:18px;color:#0f172a;">Your work needs a fix, ${escapeHtml(input.name)}</h2>
+    <p style="margin:0 0 12px;color:#18181b;">Regarding your commit: <strong>${escapeHtml(input.commitTitle)}</strong></p>
+    <div style="background:#f4f4f5;border-radius:10px;padding:14px 16px;margin-bottom:16px;">
+      <p style="margin:0;color:#18181b;white-space:pre-line;">${escapeHtml(input.feedback)}</p>
+    </div>
+    <p style="margin:0 0 12px;color:#71717a;">Log in to your developer portal, fix it and commit again:</p>
+    <p style="margin:0;">
+      <a href="${input.portalUrl}" style="display:inline-block;background:#0F766E;color:#ffffff;text-decoration:none;font-weight:600;padding:12px 20px;border-radius:10px;">Open developer portal</a>
+    </p>
+  `;
+
+  return resend.emails.send({
+    from: FROM,
+    to: input.to,
+    subject: `Your commit needs a fix — Rexalab`,
+    html: emailLayout(body),
+  });
+}
+
 export async function sendLeadConfirmation(lead: Lead) {
   const resend = getResendClient();
   if (!resend) {

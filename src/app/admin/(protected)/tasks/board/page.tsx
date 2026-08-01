@@ -1,18 +1,25 @@
 import Link from "next/link";
 import { verifySession } from "@/lib/dal";
 import sql from "@/lib/db";
-import { TaskFlowBoard, type BoardTask } from "./task-flow-board";
+import { TaskFlowBoard, type BoardTask, type ProjectRef } from "./task-flow-board";
 
 export default async function TasksBoardPage() {
   await verifySession();
 
-  const tasks = await sql<BoardTask[]>`
-    SELECT id, title, priority,
-           CASE WHEN status = 'todo' THEN 'not_started' ELSE status END AS status,
-           parent_task_id, position_x, position_y, width
-    FROM tasks
-    ORDER BY parent_task_id NULLS FIRST, created_at ASC
-  `;
+  const [tasks, projects] = await Promise.all([
+    sql<BoardTask[]>`
+      SELECT t.id, t.title, t.priority,
+             CASE WHEN t.status = 'todo' THEN 'not_started' ELSE t.status END AS status,
+             t.parent_task_id, t.position_x, t.position_y, t.width,
+             t.project_id, p.project_code
+      FROM tasks t
+      LEFT JOIN projects p ON p.id = t.project_id
+      ORDER BY t.parent_task_id NULLS FIRST, t.created_at ASC
+    `,
+    sql<ProjectRef[]>`
+      SELECT id, project_code FROM projects ORDER BY updated_at DESC
+    `,
+  ]);
 
   return (
     <div className="flex h-full flex-col gap-4">
@@ -39,7 +46,7 @@ export default async function TasksBoardPage() {
       </div>
 
       <div className="min-h-[600px] flex-1 overflow-hidden rounded-2xl border border-[var(--bos-border)]">
-        <TaskFlowBoard initialTasks={tasks} />
+        <TaskFlowBoard initialTasks={tasks} projects={projects} />
       </div>
     </div>
   );

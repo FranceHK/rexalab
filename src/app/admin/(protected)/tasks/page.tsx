@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CheckSquare, ListTodo, CircleCheck, AlertTriangle } from "lucide-react";
+import { CheckSquare, ListTodo, CircleCheck, FolderKanban } from "lucide-react";
 import { verifySession } from "@/lib/dal";
 import sql from "@/lib/db";
 import { StatCard } from "@/components/bos/stat-card";
@@ -8,18 +8,29 @@ import { Button } from "@/components/bos/button";
 import { Input, Label, Select } from "@/components/bos/input";
 import { PRIORITY_OPTIONS } from "@/app/admin/(protected)/projects/constants";
 import { createTask } from "./actions";
-import { TasksTable, type TaskRow } from "./tasks-table";
+import { TasksGrid, type TaskItem, type ProjectTasks } from "./tasks-grid";
+
+type TaskListRow = {
+  id: number;
+  title: string;
+  status: string;
+  priority: string;
+  parent_task_id: number | null;
+  project_id: number | null;
+  project_code: string | null;
+  business_name: string | null;
+};
 
 export default async function TasksPage() {
   await verifySession();
 
   const [tasks, projects] = await Promise.all([
-    sql<TaskRow[]>`
-      SELECT t.id, t.title, t.priority, t.status, t.assignee, t.due_date,
-             t.project_id, p.project_code, p.current_step AS project_current_step
+    sql<TaskListRow[]>`
+      SELECT t.id, t.title, t.priority, t.status, t.parent_task_id,
+             t.project_id, p.project_code, p.business_name
       FROM tasks t
       LEFT JOIN projects p ON p.id = t.project_id
-      ORDER BY (t.status = 'done'), t.due_date NULLS LAST, t.created_at DESC
+      ORDER BY p.project_code NULLS LAST, t.parent_task_id NULLS FIRST, t.created_at ASC
     `,
     sql<{ id: number; project_code: string | null }[]>`
       SELECT id, project_code FROM projects ORDER BY updated_at DESC
@@ -29,12 +40,34 @@ export default async function TasksPage() {
   const total = tasks.length;
   const done = tasks.filter((t) => t.status === "done").length;
   const open = total - done;
-  const overdue = tasks.filter(
-    (t) =>
-      t.status !== "done" &&
-      t.due_date &&
-      new Date(t.due_date) < new Date(new Date().toDateString())
-  ).length;
+
+  const grouped = Array.from(
+    tasks.reduce((map, t) => {
+      const key = t.project_id ? String(t.project_id) : "none";
+      const entry = map.get(key) ?? {
+        key,
+        projectId: t.project_id,
+        name: t.project_id ? (t.project_code ?? `#${t.project_id}`) : "No project",
+        subtitle: t.business_name,
+        tasks: [] as TaskItem[],
+      };
+      entry.tasks.push({
+        id: t.id,
+        title: t.title,
+        status: t.status,
+        priority: t.priority,
+        parent_task_id: t.parent_task_id,
+      });
+      map.set(key, entry);
+      return map;
+    }, new Map<string, ProjectTasks>())
+  )
+    .map(([, value]) => value)
+    .sort((a, b) => {
+      if (a.key === "none") return 1;
+      if (b.key === "none") return -1;
+      return a.name.localeCompare(b.name);
+    });
 
   return (
     <div className="flex flex-col gap-6">
@@ -64,7 +97,7 @@ export default async function TasksPage() {
         <StatCard label="Total Tasks" value={String(total)} icon={CheckSquare} />
         <StatCard label="Open" value={String(open)} icon={ListTodo} />
         <StatCard label="Done" value={String(done)} icon={CircleCheck} />
-        <StatCard label="Overdue" value={String(overdue)} icon={AlertTriangle} />
+        <StatCard label="Projects" value={String(grouped.length)} icon={FolderKanban} />
       </div>
 
       <Card className="p-4">
@@ -108,7 +141,7 @@ export default async function TasksPage() {
         </form>
       </Card>
 
-      <TasksTable tasks={tasks} />
+      <TasksGrid initialGroups={grouped} />
     </div>
   );
 }
