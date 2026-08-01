@@ -53,16 +53,15 @@ export function DevLoginForm({ disabledNotice }: { disabledNotice: boolean }) {
 
         <form action={formAction} className="mt-8 flex flex-col gap-5">
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="email">Email</Label>
+            <Label htmlFor="login">Email or username</Label>
             <div className="relative">
               <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
               <Input
-                id="email"
-                name="email"
-                type="email"
-                required
+                id="login"
+                name="login"
                 autoComplete="username"
-                placeholder="you@example.com"
+                required
+                placeholder="you@example.com or username"
                 className="pl-9"
               />
             </div>
