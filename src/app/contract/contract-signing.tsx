@@ -1,11 +1,11 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { Camera, PenLine, UserPlus, CheckCircle2, Fingerprint } from "lucide-react";
+import { Camera, PenLine, UserPlus, LogIn, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/bos/button";
 import { Input, Label } from "@/components/bos/input";
-import { FingerprintSensor } from "./fingerprint-sensor";
 import { signContract, registerAfterContract } from "./actions";
+import { devLogin, type DevLoginState } from "@/app/dev/actions";
 
 async function resizeImage(file: File): Promise<string> {
   const dataUrl = await new Promise<string>((resolve, reject) => {
@@ -42,15 +42,19 @@ export function ContractSigning({
   memberEmail: string;
 }) {
   const [photo, setPhoto] = useState("");
-  const [fingerprint, setFingerprint] = useState<{ dataUrl: string; hash: string } | null>(null);
 
   const [signState, signAction, signPending] = useActionState(signContract, undefined);
   const [registerState, registerAction, registerPending] = useActionState(
     registerAfterContract,
     undefined
   );
+  const [loginState, loginAction, loginPending] = useActionState<DevLoginState, FormData>(
+    devLogin,
+    undefined
+  );
 
   const signed = Boolean(signState?.ok);
+  const registered = Boolean(registerState?.ok);
 
   const handlePhoto = async (file: File | undefined) => {
     if (!file) return;
@@ -63,82 +67,61 @@ export function ContractSigning({
       <div className="flex items-center gap-2">
         <PenLine className="h-5 w-5 text-[#0F766E]" />
         <h2 className="text-lg font-semibold text-gray-900">
-          {signed ? "Registration" : "Sign the contract"}
+          {registered ? "Sign in" : signed ? "Registration" : "Sign the contract"}
         </h2>
       </div>
 
-      {!signed ? (
+      {!signed && (
         <form action={signAction} className="mt-6 flex flex-col gap-6">
           <input type="hidden" name="team_member_id" value={teamMemberId} />
           <input type="hidden" name="photo_data" value={photo} />
-          <input type="hidden" name="fingerprint_data" value={fingerprint?.dataUrl ?? ""} />
-          <input type="hidden" name="fingerprint_hash" value={fingerprint?.hash ?? ""} />
 
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-            <div>
-              <div className="flex items-center gap-1.5">
-                <Camera className="h-4 w-4 text-[#0F766E]" />
-                <h3 className="text-sm font-semibold text-gray-800">
-                  Weka picha yako
-                </h3>
-              </div>
-              <label className="mt-3 flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-[var(--bos-border)] bg-gray-50 p-6 text-center transition-colors hover:border-[#0F766E]">
-                {photo ? (
-                  <img
-                    src={photo}
-                    alt="Your photo"
-                    className="h-36 w-36 rounded-xl object-cover"
-                  />
-                ) : (
-                  <>
-                    <Camera className="h-8 w-8 text-[var(--bos-text-2)]" />
-                    <span className="text-xs text-[var(--bos-text-2)]">
-                      Chagua picha yako (passport size)
-                    </span>
-                  </>
-                )}
-                <input
-                  type="file"
-                  accept="image/*"
-                  className="hidden"
-                  onChange={(e) => void handlePhoto(e.target.files?.[0])}
-                />
-              </label>
+          <div>
+            <div className="flex items-center gap-1.5">
+              <Camera className="h-4 w-4 text-[#0F766E]" />
+              <h3 className="text-sm font-semibold text-gray-800">
+                Weka picha yako
+              </h3>
             </div>
-
-            <div>
-              <div className="flex items-center gap-1.5">
-                <Fingerprint className="h-4 w-4 text-[#0F766E]" />
-                <h3 className="text-sm font-semibold text-gray-800">
-                  Fingerprint
-                </h3>
-              </div>
-              <div className="mt-3">
-                <FingerprintSensor
-                  onCapture={(dataUrl, hash) => setFingerprint({ dataUrl, hash })}
+            <label className="mt-3 flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-[var(--bos-border)] bg-gray-50 p-6 text-center transition-colors hover:border-[#0F766E]">
+              {photo ? (
+                <img
+                  src={photo}
+                  alt="Your photo"
+                  className="h-36 w-36 rounded-xl object-cover"
                 />
-              </div>
-            </div>
+              ) : (
+                <>
+                  <Camera className="h-8 w-8 text-[var(--bos-text-2)]" />
+                  <span className="text-xs text-[var(--bos-text-2)]">
+                    Chagua picha yako (passport size)
+                  </span>
+                </>
+              )}
+              <input
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={(e) => void handlePhoto(e.target.files?.[0])}
+              />
+            </label>
           </div>
 
-          {signState?.error && (
-            <p className="text-sm text-red-600">{signState.error}</p>
-          )}
+          {signState?.error && <p className="text-sm text-red-600">{signState.error}</p>}
 
           <div className="flex justify-end">
-            <Button
-              type="submit"
-              disabled={signPending || !photo || !fingerprint}
-            >
+            <Button type="submit" disabled={signPending || !photo}>
               {signPending
                 ? "Saving…"
-                : !photo || !fingerprint
-                  ? "Weka picha + fingerprint kwanza"
+                : !photo
+                  ? "Weka picha kwanza"
                   : "Sign contract"}
             </Button>
           </div>
         </form>
-      ) : (
+      )}
+
+      {signed && !registered && (
         <form action={registerAction} className="mt-6 flex flex-col gap-5">
           <input type="hidden" name="team_member_id" value={teamMemberId} />
 
@@ -209,7 +192,59 @@ export function ContractSigning({
 
           <div className="flex justify-end">
             <Button type="submit" disabled={registerPending}>
-              {registerPending ? "Creating account…" : "Create account & enter dashboard"}
+              {registerPending ? "Creating account…" : "Create account"}
+            </Button>
+          </div>
+        </form>
+      )}
+
+      {registered && (
+        <form action={loginAction} className="mt-6 flex flex-col gap-5">
+          <div className="rounded-xl bg-teal-50 p-4">
+            <p className="flex items-center gap-2 text-sm font-medium text-[#0F766E]">
+              <CheckCircle2 className="h-4 w-4" />
+              Account created! Sign in to enter your dashboard — we will email you a
+              dashboard link.
+            </p>
+          </div>
+
+          <div className="flex items-center gap-1.5">
+            <LogIn className="h-4 w-4 text-[#0F766E]" />
+            <h3 className="text-sm font-semibold text-gray-800">Sign in</h3>
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="login">Email or username</Label>
+            <Input
+              id="login"
+              name="login"
+              autoComplete="username"
+              required
+              placeholder="you@example.com or username"
+            />
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="login-password">Password</Label>
+            <Input
+              id="login-password"
+              name="password"
+              type="password"
+              autoComplete="current-password"
+              required
+              placeholder="••••••••"
+            />
+          </div>
+
+          {loginState?.error && !loginState.disabled && (
+            <p className="text-sm text-red-600">{loginState.error}</p>
+          )}
+          {loginState?.disabled && (
+            <p className="text-sm text-red-600">{loginState.error}</p>
+          )}
+
+          <div className="flex justify-end">
+            <Button type="submit" disabled={loginPending}>
+              {loginPending ? "Signing in…" : "Sign in"}
             </Button>
           </div>
         </form>
