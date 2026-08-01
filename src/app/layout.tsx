@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { ThemeProvider } from "@/components/theme-provider";
 import { AmbientBackground } from "@/components/layout/ambient-background";
 import { ScrollRevealProvider } from "@/components/scroll-reveal-provider";
+import { SITE_URL, SITE_NAME } from "@/lib/seo";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -16,7 +17,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Rexalab",
+  metadataBase: new URL(SITE_URL),
+  title: "Rexalab Technologies | Software, Mobile, Cloud & AI Development",
   description:
     "Rexalab Technologies designs, develops, deploys and manages digital solutions — mobile, web, desktop, cloud, AI and enterprise systems — for businesses, organizations and governments worldwide.",
   keywords: [
@@ -36,6 +38,13 @@ export const metadata: Metadata = {
     title: "Rexalab Technologies Ltd",
     description: "Building the Future Through Technology.",
     type: "website",
+    url: SITE_URL,
+    siteName: SITE_NAME,
+    locale: "en_US",
+  },
+  robots: {
+    index: true,
+    follow: true,
   },
 };
 
