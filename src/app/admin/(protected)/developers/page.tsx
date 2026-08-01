@@ -8,8 +8,11 @@ export type DeveloperRow = {
   id: number;
   team_member_id: number | null;
   name: string;
+  username: string | null;
   email: string;
   status: string;
+  role: string | null;
+  photo_data: string | null;
   created_at: string;
 };
 
@@ -38,9 +41,12 @@ export default async function DevelopersPage() {
 
   const [developers, commits, messages] = await Promise.all([
     sql<DeveloperRow[]>`
-      SELECT id, team_member_id, name, email, status, created_at
-      FROM developers
-      ORDER BY created_at DESC
+      SELECT d.id, d.team_member_id, d.name, d.username, d.email, d.status,
+             t.role AS role, s.photo_data, d.created_at
+      FROM developers d
+      LEFT JOIN team_members t ON t.id = d.team_member_id
+      LEFT JOIN contract_signatures s ON s.team_member_id = d.team_member_id
+      ORDER BY d.created_at DESC
     `,
     sql<CommitRow[]>`
       SELECT c.id, c.developer_id, d.name AS developer_name,
