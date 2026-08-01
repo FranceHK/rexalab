@@ -154,6 +154,23 @@ export async function sendDevMessage(formData: FormData) {
   redirect("/dev");
 }
 
+export async function toggleDevTaskDone(formData: FormData) {
+  const dev = await getDevIdentity();
+  if (!dev) redirect("/dev/login");
+
+  const id = Number(formData.get("id"));
+  if (!Number.isFinite(id)) return;
+
+  await sql`
+    UPDATE tasks SET
+      status = CASE WHEN status = 'done' THEN 'not_started' ELSE 'done' END,
+      completed_at = CASE WHEN status = 'done' THEN NULL ELSE now() END
+    WHERE id = ${id} AND developer_id = ${dev.id}
+  `;
+
+  redirect("/dev");
+}
+
 // Public contact form for account issues — works even when the account is
 // disabled, so a developer can always reach the admin.
 export async function contactAdmin(
