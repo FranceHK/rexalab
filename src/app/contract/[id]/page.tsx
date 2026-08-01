@@ -3,6 +3,8 @@ import Image from "next/image";
 import sql from "@/lib/db";
 import { ROLE_LABEL } from "@/app/admin/(protected)/teams/constants";
 import { ContractPrintButton } from "./print-button";
+import { ContractSigning } from "../contract-signing";
+import { SignatureVerify } from "../signature-verify";
 
 type MemberRow = {
   id: number;
@@ -10,6 +12,12 @@ type MemberRow = {
   email: string;
   role: string;
   rate: number;
+};
+
+type SignatureRow = {
+  photo_data: string | null;
+  fingerprint_data: string | null;
+  signed_at: string;
 };
 
 const TERMS = [
@@ -35,6 +43,15 @@ export default async function ContractPage({
   `;
   const member = rows[0];
   if (!member) notFound();
+
+  const signatureRows = await sql<SignatureRow[]>`
+    SELECT photo_data, fingerprint_data, signed_at
+    FROM contract_signatures
+    WHERE team_member_id = ${Number(id)}
+    LIMIT 1
+  `;
+  const signature = signatureRows[0];
+  const signed = Boolean(signature);
 
   const issuedAt = new Date().toLocaleDateString("en-GB", {
     day: "numeric",
@@ -118,8 +135,44 @@ export default async function ContractPage({
               <p className="text-xs uppercase tracking-wider text-gray-500">
                 Contractor signature
               </p>
-              <div className="mt-6 border-t border-gray-300 pt-1 text-sm text-gray-400">
-                {member.name}
+              {signed ? (
+                <div className="mt-3 flex items-end gap-3">
+                  {signature!.photo_data && (
+                    <img
+                      src={signature!.photo_data}
+                      alt={`${member.name} photo`}
+                      className="h-20 w-20 rounded-lg border border-gray-200 object-cover"
+                    />
+                  )}
+                  {signature!.fingerprint_data && (
+                    <img
+                      src={signature!.fingerprint_data}
+                      alt="Fingerprint"
+                      className="h-20 w-20 rounded-lg border border-gray-200 bg-white object-cover"
+                    />
+                  )}
+                </div>
+              ) : null}
+              <div
+                className={`mt-3 border-t border-gray-300 pt-1 text-sm ${
+                  signed ? "text-gray-900" : "text-gray-400"
+                }`}
+              >
+                {signed ? (
+                  <>
+                    {member.name}
+                    <span className="mt-0.5 block text-[11px] text-gray-400">
+                      Signed{" "}
+                      {new Date(signature!.signed_at).toLocaleDateString("en-GB", {
+                        day: "numeric",
+                        month: "long",
+                        year: "numeric",
+                      })}
+                    </span>
+                  </>
+                ) : (
+                  member.name
+                )}
               </div>
             </div>
             <div>
@@ -138,6 +191,19 @@ export default async function ContractPage({
             +255 713 150 407 · rexalab.com
           </div>
         </div>
+      </div>
+
+      <div className="mt-6 flex w-full max-w-2xl flex-col gap-6 print:hidden">
+        <ContractSigning
+          teamMemberId={member.id}
+          name={member.name}
+          memberEmail={member.email}
+        />
+        <SignatureVerify
+          teamMemberId={member.id}
+          signed={signed}
+          fingerprintImage={signature?.fingerprint_data ?? undefined}
+        />
       </div>
     </div>
   );
