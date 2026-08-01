@@ -19,10 +19,21 @@ export async function createTask(formData: FormData) {
   const priority = str(formData, "priority") ?? "medium";
   const assignee = str(formData, "assignee");
   const dueDate = str(formData, "due_date");
+  const developerId = str(formData, "developer_id");
 
   await sql`
-    INSERT INTO tasks (project_id, title, priority, assignee, due_date)
-    VALUES (${projectId ? Number(projectId) : null}, ${title}, ${priority}, ${assignee}, ${dueDate})
+    INSERT INTO tasks (project_id, title, priority, assignee, due_date, developer_id)
+    VALUES (${projectId ? Number(projectId) : null}, ${title}, ${priority}, ${assignee}, ${dueDate}, ${developerId ? Number(developerId) : null})
+  `;
+
+  revalidatePath("/admin/tasks");
+}
+
+export async function assignTaskToDeveloper(id: number, developerId: number | null) {
+  await verifySession();
+
+  await sql`
+    UPDATE tasks SET developer_id = ${developerId} WHERE id = ${id}
   `;
 
   revalidatePath("/admin/tasks");

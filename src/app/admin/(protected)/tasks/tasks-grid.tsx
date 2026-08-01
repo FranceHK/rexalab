@@ -1,9 +1,10 @@
 "use client";
 
 import { useCallback, useState } from "react";
-import { Circle, CircleCheck, FolderKanban, Plus } from "lucide-react";
+import { Circle, CircleCheck, FolderKanban, Plus, User } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { createProjectTask, toggleTaskDone } from "./actions";
+import { createProjectTask, toggleTaskDone, assignTaskToDeveloper } from "./actions";
+import type { DevOption } from "./developer-picker";
 
 export type TaskItem = {
   id: number;
@@ -11,6 +12,8 @@ export type TaskItem = {
   status: string;
   priority: string;
   parent_task_id: number | null;
+  developer_id: number | null;
+  developer_name: string | null;
 };
 
 export type ProjectTasks = {
@@ -67,10 +70,43 @@ function TaskComposer({ onAdd }: { onAdd: (title: string) => void }) {
   );
 }
 
+function DeveloperSelect({
+  task,
+  developers,
+  onChange,
+}: {
+  task: TaskItem;
+  developers: DevOption[];
+  onChange: (task: TaskItem, developerId: number | null) => void;
+}) {
+  return (
+    <div className="flex shrink-0 items-center gap-1">
+      <User className="h-3 w-3 text-[var(--bos-text-2)]" strokeWidth={1.5} />
+      <select
+        defaultValue={task.developer_id ? String(task.developer_id) : ""}
+        onChange={(e) =>
+          onChange(task, e.target.value ? Number(e.target.value) : null)
+        }
+        title="Assign to developer"
+        className="max-w-[9rem] cursor-pointer truncate rounded-md border border-transparent bg-transparent px-1 py-0.5 text-[11px] font-medium text-[var(--bos-text-2)] outline-none transition-colors hover:border-[var(--bos-border)] focus:border-[var(--bos-primary)]"
+      >
+        <option value="">Admin only</option>
+        {developers.map((d) => (
+          <option key={d.id} value={d.id}>
+            {d.name}
+          </option>
+        ))}
+      </select>
+    </div>
+  );
+}
+
 export function TasksGrid({
   initialGroups,
+  developers,
 }: {
   initialGroups: ProjectTasks[];
+  developers: DevOption[];
 }) {
   const [groups, setGroups] = useState(initialGroups);
 
@@ -92,6 +128,28 @@ export function TasksGrid({
     );
   }, []);
 
+  const handleAssign = useCallback(
+    (task: TaskItem, developerId: number | null) => {
+      const dev = developers.find((d) => d.id === developerId);
+      void assignTaskToDeveloper(task.id, developerId);
+      setGroups((current) =>
+        current.map((g) => ({
+          ...g,
+          tasks: g.tasks.map((t) =>
+            t.id === task.id
+              ? {
+                  ...t,
+                  developer_id: developerId,
+                  developer_name: dev ? dev.name : null,
+                }
+              : t
+          ),
+        }))
+      );
+    },
+    [developers]
+  );
+
   const handleAdd = useCallback(
     (projectId: number | null, projectKey: string, title: string) => {
       void createProjectTask({ title, projectId }).then((newId) => {
@@ -104,7 +162,15 @@ export function TasksGrid({
                   ...g,
                   tasks: [
                     ...g.tasks,
-                    { id: newId, title, status: "not_started", priority: "medium", parent_task_id: null },
+                    {
+                      id: newId,
+                      title,
+                      status: "not_started",
+                      priority: "medium",
+                      parent_task_id: null,
+                      developer_id: null,
+                      developer_name: null,
+                    },
                   ],
                 }
           )
@@ -176,6 +242,11 @@ export function TasksGrid({
                       >
                         {task.title}
                       </span>
+                      <DeveloperSelect
+                        task={task}
+                        developers={developers}
+                        onChange={handleAssign}
+                      />
                     </div>
                     {children.map((child) => {
                       const childDone = child.status === "done";

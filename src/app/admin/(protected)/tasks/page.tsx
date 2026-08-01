@@ -9,6 +9,7 @@ import { Input, Label, Select } from "@/components/bos/input";
 import { PRIORITY_OPTIONS } from "@/app/admin/(protected)/projects/constants";
 import { createTask } from "./actions";
 import { TasksGrid, type TaskItem, type ProjectTasks } from "./tasks-grid";
+import { DeveloperPicker, type DevOption } from "./developer-picker";
 
 type TaskListRow = {
   id: number;
@@ -19,21 +20,28 @@ type TaskListRow = {
   project_id: number | null;
   project_code: string | null;
   business_name: string | null;
+  developer_id: number | null;
+  developer_name: string | null;
 };
 
 export default async function TasksPage() {
   await verifySession();
 
-  const [tasks, projects] = await Promise.all([
+  const [tasks, projects, developers] = await Promise.all([
     sql<TaskListRow[]>`
       SELECT t.id, t.title, t.priority, t.status, t.parent_task_id,
-             t.project_id, p.project_code, p.business_name
+             t.project_id, p.project_code, p.business_name,
+             t.developer_id, d.name AS developer_name
       FROM tasks t
       LEFT JOIN projects p ON p.id = t.project_id
+      LEFT JOIN developers d ON d.id = t.developer_id
       ORDER BY p.project_code NULLS LAST, t.parent_task_id NULLS FIRST, t.created_at ASC
     `,
     sql<{ id: number; project_code: string | null }[]>`
       SELECT id, project_code FROM projects ORDER BY updated_at DESC
+    `,
+    sql<DevOption[]>`
+      SELECT id, name, username FROM developers WHERE status = 'active' ORDER BY name ASC
     `,
   ]);
 
@@ -57,6 +65,8 @@ export default async function TasksPage() {
         status: t.status,
         priority: t.priority,
         parent_task_id: t.parent_task_id,
+        developer_id: t.developer_id,
+        developer_name: t.developer_name,
       });
       map.set(key, entry);
       return map;
@@ -132,8 +142,8 @@ export default async function TasksPage() {
             <Input type="date" name="due_date" />
           </div>
           <div className="flex flex-col gap-1.5">
-            <Label>Assignee</Label>
-            <Input name="assignee" placeholder="Optional" />
+            <Label>Developer</Label>
+            <DeveloperPicker developers={developers} />
           </div>
           <div className="flex items-end sm:col-span-6">
             <Button type="submit">Add task</Button>
@@ -141,7 +151,7 @@ export default async function TasksPage() {
         </form>
       </Card>
 
-      <TasksGrid initialGroups={grouped} />
+      <TasksGrid initialGroups={grouped} developers={developers} />
     </div>
   );
 }
