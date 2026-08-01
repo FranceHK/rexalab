@@ -2,11 +2,11 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { CheckCircle2, RefreshCw, X, AlertTriangle } from "lucide-react";
+import { CheckCircle2, RefreshCw, X, AlertTriangle, Send } from "lucide-react";
 import { Card } from "@/components/bos/card";
 import { Badge } from "@/components/bos/badge";
 import { Button } from "@/components/bos/button";
-import { inviteDeveloper, setDeveloperStatus, approveCommit, requestFix, adminReply } from "./actions";
+import { inviteDeveloper, setDeveloperStatus, approveCommit, requestFix, adminReply, sendLoginLink } from "./actions";
 import type { DeveloperRow, CommitRow, MessageRow } from "./page";
 import { ROLE_LABEL } from "@/app/admin/(protected)/teams/constants";
 
@@ -53,10 +53,14 @@ function DeveloperCard({
   dev,
   onToggle,
   onResend,
+  onSendLink,
+  linkState,
 }: {
   dev: DeveloperRow;
   onToggle: () => void;
   onResend: () => void;
+  onSendLink: () => void;
+  linkState: "idle" | "sending" | "sent";
 }) {
   return (
     <Card className="flex flex-col p-4">
@@ -116,6 +120,25 @@ function DeveloperCard({
         >
           {dev.status === "disabled" ? "Enable" : "Disable"}
         </Button>
+        <Button
+          type="button"
+          size="sm"
+          variant="secondary"
+          onClick={onSendLink}
+          disabled={linkState !== "idle"}
+        >
+          {linkState === "sent" ? (
+            <>
+              <CheckCircle2 className="h-3.5 w-3.5" />
+              Sent
+            </>
+          ) : (
+            <>
+              <Send className="h-3.5 w-3.5" />
+              {linkState === "sending" ? "Sending…" : "Send login link"}
+            </>
+          )}
+        </Button>
         {dev.team_member_id && (
           <Button
             type="button"
@@ -148,12 +171,24 @@ export function DevelopersManager({
   const [fixFor, setFixFor] = useState<CommitRow | null>(null);
   const [feedback, setFeedback] = useState("");
   const [sendingFix, setSendingFix] = useState(false);
+  const [linkStates, setLinkStates] = useState<Record<number, "idle" | "sending" | "sent">>({});
 
   const refresh = () => router.refresh();
 
   const run = async (action: (fd: FormData) => Promise<void>, fd: FormData) => {
     await action(fd);
     refresh();
+  };
+
+  const handleSendLoginLink = async (developer: DeveloperRow) => {
+    setLinkStates((s) => ({ ...s, [developer.id]: "sending" }));
+    const fd = new FormData();
+    fd.set("id", String(developer.id));
+    await sendLoginLink(fd);
+    setLinkStates((s) => ({ ...s, [developer.id]: "sent" }));
+    setTimeout(() => {
+      setLinkStates((s) => ({ ...s, [developer.id]: "idle" }));
+    }, 3000);
   };
 
   const handleResendInvite = async (developer: DeveloperRow) => {
@@ -241,6 +276,8 @@ export function DevelopersManager({
                       dev={dev}
                       onToggle={() => void handleToggleStatus(dev)}
                       onResend={() => void handleResendInvite(dev)}
+                      onSendLink={() => void handleSendLoginLink(dev)}
+                      linkState={linkStates[dev.id] ?? "idle"}
                     />
                   ))}
                 </div>
@@ -268,6 +305,8 @@ export function DevelopersManager({
                       dev={dev}
                       onToggle={() => void handleToggleStatus(dev)}
                       onResend={() => void handleResendInvite(dev)}
+                      onSendLink={() => void handleSendLoginLink(dev)}
+                      linkState={linkStates[dev.id] ?? "idle"}
                     />
                   ))}
                 </div>

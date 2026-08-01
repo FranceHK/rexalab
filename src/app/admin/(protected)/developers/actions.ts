@@ -4,7 +4,7 @@ import { randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import sql from "@/lib/db";
 import { verifySession } from "@/lib/dal";
-import { sendDeveloperInvite, sendDeveloperFixRequest } from "@/lib/email";
+import { sendDeveloperInvite, sendDeveloperFixRequest, sendDevLoginLinkEmail } from "@/lib/email";
 
 const SITE = process.env.NEXT_PUBLIC_SITE_URL ?? "https://rexalab.com";
 
@@ -59,6 +59,27 @@ export async function inviteDeveloper(formData: FormData) {
   });
 
   revalidatePath("/admin/teams");
+  revalidatePath("/admin/developers");
+}
+
+export async function sendLoginLink(formData: FormData) {
+  await verifySession();
+
+  const id = num(formData, "id");
+  if (!id) return;
+
+  const devs = await sql<{ name: string; email: string }[]>`
+    SELECT name, email FROM developers WHERE id = ${id} LIMIT 1
+  `;
+  const dev = devs[0];
+  if (!dev) return;
+
+  await sendDevLoginLinkEmail({
+    to: dev.email,
+    name: dev.name,
+    loginUrl: `${SITE}/dev/login`,
+  });
+
   revalidatePath("/admin/developers");
 }
 

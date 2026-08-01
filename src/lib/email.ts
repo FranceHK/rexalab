@@ -269,6 +269,35 @@ export async function sendDevRegistrationEmail(input: {
   });
 }
 
+export async function sendDevLoginLinkEmail(input: {
+  to: string;
+  name: string;
+  loginUrl: string;
+}) {
+  const resend = getResendClient();
+  if (!resend) {
+    console.warn("RESEND_API_KEY not set — skipping developer login link email");
+    return;
+  }
+
+  const body = `
+    <h2 style="margin:0 0 4px;font-size:18px;color:#0f172a;">Your Rexalab sign-in link, ${escapeHtml(input.name)}</h2>
+    <p style="margin:0 0 20px;color:#71717a;">Use the link below to sign in to your developer dashboard:</p>
+    <p style="margin:0;">
+      <a href="${input.loginUrl}" style="display:inline-block;background:#0F766E;color:#ffffff;text-decoration:none;font-weight:600;padding:12px 20px;border-radius:10px;">Sign in to my dashboard</a>
+    </p>
+    <p style="margin:20px 0 0;color:#71717a;font-size:13px;">If the button doesn't work, copy this link into your browser: <span style="color:#18181b;">${input.loginUrl}</span></p>
+    <p style="margin:12px 0 0;color:#71717a;font-size:13px;">If this wasn't you, contact Rexalab immediately.</p>
+  `;
+
+  return resend.emails.send({
+    from: FROM,
+    to: input.to,
+    subject: `Your Rexalab sign-in link`,
+    html: emailLayout(body),
+  });
+}
+
 export async function sendLeadConfirmation(lead: Lead) {
   const resend = getResendClient();
   if (!resend) {
