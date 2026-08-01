@@ -3,6 +3,9 @@
 import bcrypt from "bcryptjs";
 import * as z from "zod";
 import sql from "@/lib/db";
+import { sendDevRegistrationEmail } from "@/lib/email";
+
+const SITE = process.env.NEXT_PUBLIC_SITE_URL ?? "https://rexalab.com";
 
 function str(formData: FormData, key: string) {
   const value = formData.get(key);
@@ -112,6 +115,12 @@ export async function registerAfterContract(
       VALUES (${team_member_id}, ${username}, ${username}, ${email}, ${passwordHash}, 'active')
     `;
   }
+
+  await sendDevRegistrationEmail({
+    to: email,
+    name: username,
+    loginUrl: `${SITE}/dev/login`,
+  });
 
   return { ok: true };
 }
