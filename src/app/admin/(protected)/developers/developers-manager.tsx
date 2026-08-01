@@ -8,12 +8,30 @@ import { Badge } from "@/components/bos/badge";
 import { Button } from "@/components/bos/button";
 import { inviteDeveloper, setDeveloperStatus, approveCommit, requestFix, adminReply } from "./actions";
 import type { DeveloperRow, CommitRow, MessageRow } from "./page";
+import { ROLE_LABEL } from "@/app/admin/(protected)/teams/constants";
 
 const STATUS_VARIANT: Record<string, "success" | "warning" | "danger" | "neutral"> = {
   invited: "warning",
   active: "success",
   disabled: "danger",
 };
+
+const ROLE_GROUPS = [
+  { key: "developer", label: "Developers" },
+  { key: "designer", label: "Designers" },
+  { key: "qa", label: "QA" },
+  { key: "project_manager", label: "Project Managers" },
+];
+
+function initials(name: string) {
+  return name
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0])
+    .join("")
+    .toUpperCase();
+}
 
 const COMMIT_VARIANT: Record<string, "success" | "warning" | "danger" | "neutral"> = {
   pending: "warning",
@@ -29,6 +47,89 @@ function formatDate(value: string) {
     hour: "2-digit",
     minute: "2-digit",
   });
+}
+
+function DeveloperCard({
+  dev,
+  onToggle,
+  onResend,
+}: {
+  dev: DeveloperRow;
+  onToggle: () => void;
+  onResend: () => void;
+}) {
+  return (
+    <Card className="flex flex-col p-4">
+      <div className="flex items-start justify-between gap-2">
+        <div className="flex min-w-0 items-center gap-3">
+          {dev.photo_data ? (
+            <img
+              src={dev.photo_data}
+              alt={dev.name}
+              className="h-10 w-10 shrink-0 rounded-xl object-cover"
+            />
+          ) : (
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--bos-primary)]/10 text-sm font-semibold text-[var(--bos-primary)]">
+              {initials(dev.name)}
+            </div>
+          )}
+          <div className="min-w-0">
+            <p className="flex items-center gap-2 text-sm font-semibold text-[var(--bos-text)]">
+              <span
+                className={`h-2 w-2 shrink-0 rounded-full ${
+                  dev.status === "active" ? "bg-green-500" : "bg-gray-300"
+                }`}
+                title={dev.status === "active" ? "Active" : "Not active"}
+              />
+              <span className="truncate">{dev.name}</span>
+            </p>
+            <p className="truncate text-xs text-[var(--bos-text-2)]">
+              {dev.email}
+            </p>
+            {dev.username && (
+              <p className="truncate text-[11px] text-[var(--bos-text-2)]">
+                @{dev.username}
+              </p>
+            )}
+          </div>
+        </div>
+        <Badge variant={STATUS_VARIANT[dev.status] ?? "neutral"}>
+          {dev.status}
+        </Badge>
+      </div>
+      <div className="mt-3 flex flex-wrap items-center gap-2">
+        {dev.role && (
+          <Badge variant="primary">
+            {ROLE_LABEL[dev.role] ?? dev.role}
+          </Badge>
+        )}
+        <p className="text-[11px] text-[var(--bos-text-2)]">
+          Registered {formatDate(dev.created_at)}
+        </p>
+      </div>
+      <div className="mt-3 flex gap-2">
+        <Button
+          type="button"
+          size="sm"
+          variant="secondary"
+          onClick={onToggle}
+        >
+          {dev.status === "disabled" ? "Enable" : "Disable"}
+        </Button>
+        {dev.team_member_id && (
+          <Button
+            type="button"
+            size="sm"
+            variant="secondary"
+            onClick={onResend}
+          >
+            <RefreshCw className="h-3.5 w-3.5" />
+            Resend invite
+          </Button>
+        )}
+      </div>
+    </Card>
+  );
 }
 
 type Tab = "developers" | "commits" | "messages";
@@ -121,51 +222,12 @@ export function DevelopersManager({
       {tab === "developers" && (
         <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {developers.map((dev) => (
-            <Card key={dev.id} className="flex flex-col p-4">
-              <div className="flex items-start justify-between gap-2">
-                <div className="min-w-0">
-                  <p className="flex items-center gap-2 text-sm font-semibold text-[var(--bos-text)]">
-                    <span
-                      className={`h-2 w-2 shrink-0 rounded-full ${
-                        dev.status === "active" ? "bg-green-500" : "bg-gray-300"
-                      }`}
-                      title={dev.status === "active" ? "Active" : "Not active"}
-                    />
-                    <span className="truncate">{dev.name}</span>
-                  </p>
-                  <p className="truncate text-xs text-[var(--bos-text-2)]">
-                    {dev.email}
-                  </p>
-                </div>
-                <Badge variant={STATUS_VARIANT[dev.status] ?? "neutral"}>
-                  {dev.status}
-                </Badge>
-              </div>
-              <p className="mt-3 text-[11px] text-[var(--bos-text-2)]">
-                Invited {formatDate(dev.created_at)}
-              </p>
-              <div className="mt-3 flex gap-2">
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="secondary"
-                  onClick={() => void handleToggleStatus(dev)}
-                >
-                  {dev.status === "disabled" ? "Enable" : "Disable"}
-                </Button>
-                {dev.team_member_id && (
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="secondary"
-                    onClick={() => void handleResendInvite(dev)}
-                  >
-                    <RefreshCw className="h-3.5 w-3.5" />
-                    Resend invite
-                  </Button>
-                )}
-              </div>
-            </Card>
+            <DeveloperCard
+              key={dev.id}
+              dev={dev}
+              onToggle={() => void handleToggleStatus(dev)}
+              onResend={() => void handleResendInvite(dev)}
+            />
           ))}
         </div>
       )}
