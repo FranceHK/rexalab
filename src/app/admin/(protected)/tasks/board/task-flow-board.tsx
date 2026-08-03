@@ -15,7 +15,7 @@ import {
   type OnNodeDrag,
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
-import { Circle, CircleCheck, Clock, FolderKanban, ListTodo, Plus } from "lucide-react";
+import { Add, Clock, Kanban, Record, Task, TickCircle } from "iconsax-react";
 import { cn } from "@/lib/utils";
 import {
   createBoardTask,
@@ -76,13 +76,16 @@ const PRIORITY_DOT: Record<string, string> = {
   urgent: "bg-red-500",
 };
 
+// iconsax-react still declares its defaults via legacy defaultProps, which React
+// 19 ignores on function components — color/size must be passed explicitly here
+// or the icon renders with no stroke at all.
 function StatusIcon({ status }: { status: string }) {
   const color = STATUS_COLOR[status] ?? STATUS_COLOR.not_started;
-  const common = { className: "h-4 w-4 shrink-0", strokeWidth: 1.5, style: { color } };
+  const common = { variant: "Broken" as const, color, size: "16", className: "shrink-0" };
 
-  if (status === "done") return <CircleCheck {...common} />;
+  if (status === "done") return <TickCircle {...common} />;
   if (status === "in_progress") return <Clock {...common} />;
-  return <Circle {...common} />;
+  return <Record {...common} />;
 }
 
 function InlineText({
@@ -159,7 +162,7 @@ function SubtaskComposer({
 
   return (
     <div className="flex items-center gap-1.5 px-2.5 py-1.5">
-      <Plus className="h-3.5 w-3.5 shrink-0 text-[var(--bos-text-2)]" strokeWidth={1.5} />
+      <Add variant="Broken" color="currentColor" size="14" className="shrink-0 text-[var(--bos-text-2)]" />
       <input
         ref={inputRef}
         value={title}
@@ -185,11 +188,6 @@ const resizeControlStyle = {
   width: "6px",
 };
 
-function ticketHeight(hasProject: boolean, childCount: number) {
-  const header = hasProject ? 52 : 32;
-  return Math.max(header + 64, header + 32 + childCount * 24);
-}
-
 function projectName(task: Pick<BoardTask, "project_id" | "project_code">) {
   if (task.project_id === null) return null;
   return task.project_code ?? `#${task.project_id}`;
@@ -208,7 +206,7 @@ function TicketNode({ id, data }: NodeProps<Node<TicketNodeData>>) {
   );
 
   return (
-    <div className="flex h-full w-full flex-col overflow-hidden rounded-xl border border-[var(--bos-border)] bg-[var(--bos-card)] shadow-sm">
+    <div className="flex w-full flex-col overflow-hidden rounded-xl border border-[var(--bos-border)] bg-[var(--bos-card)] shadow-sm">
       <NodeResizeControl
         position="right"
         resizeDirection="horizontal"
@@ -248,7 +246,7 @@ function TicketNode({ id, data }: NodeProps<Node<TicketNodeData>>) {
           />
           <div className="ml-auto flex shrink-0 items-center gap-2">
             <span className="flex items-center gap-1 text-xs font-light text-[var(--bos-text-2)]">
-              <ListTodo className="h-3.5 w-3.5" strokeWidth={1.5} />
+              <Task variant="Broken" color="currentColor" size="14" />
               {data.children.length}
             </span>
             <button
@@ -257,19 +255,19 @@ function TicketNode({ id, data }: NodeProps<Node<TicketNodeData>>) {
               className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md text-[var(--bos-text-2)] transition-colors hover:bg-[var(--bos-primary)]/10 hover:text-[var(--bos-primary)]"
               title="Add sub-task"
             >
-              <Plus className="h-4 w-4" strokeWidth={1.5} />
+              <Add variant="Broken" color="currentColor" size="16" />
             </button>
           </div>
         </div>
         {data.projectName && (
           <div className="mt-1 flex items-center gap-1 text-[11px] font-light text-[var(--bos-text-2)]">
-            <FolderKanban className="h-3 w-3 shrink-0" strokeWidth={1.5} />
+            <Kanban variant="Broken" color="currentColor" size="12" className="shrink-0" />
             <span className="truncate">{data.projectName}</span>
           </div>
         )}
       </div>
 
-      <div className="flex flex-1 flex-col divide-y divide-[var(--bos-border)] overflow-y-auto">
+      <div className="flex flex-col divide-y divide-[var(--bos-border)]">
         {data.children.length === 0 && (
           <p className="px-2.5 py-2 text-xs font-light text-[var(--bos-text-2)]">
             No sub-tasks yet.
@@ -316,7 +314,9 @@ function buildNode(
     id: String(task.id),
     type: "ticket",
     position: { x: task.position_x, y: task.position_y },
-    style: { width: task.width, height: ticketHeight(task.project_id !== null, children.length) },
+    // Height is intentionally omitted — the card auto-sizes to its rows, so
+    // adding a sub-task can never clip the list or introduce a scrollbar.
+    style: { width: task.width },
     data: {
       title: task.title,
       status: task.status,
@@ -403,14 +403,7 @@ export function TaskFlowBoard({
             ...n.data.children,
             { id: newId, title: trimmed, priority: "medium", status: "not_started" },
           ];
-          return {
-            ...n,
-            style: {
-              ...n.style,
-              height: ticketHeight(n.data.projectId !== null, children.length),
-            },
-            data: { ...n.data, children },
-          };
+          return { ...n, data: { ...n.data, children } };
         })
       );
     });
@@ -543,7 +536,7 @@ export function TaskFlowBoard({
             onClick={() => setShowNewTicket((v) => !v)}
             className="flex items-center gap-1.5 rounded-xl bg-[var(--bos-primary)] px-3 py-2 text-sm font-medium text-white shadow-sm hover:opacity-90"
           >
-            <Plus className="h-4 w-4" strokeWidth={1.5} />
+            <Add variant="Broken" color="currentColor" size="16" />
             New Ticket
           </button>
           {showNewTicket && (
