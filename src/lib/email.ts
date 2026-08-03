@@ -298,6 +298,58 @@ export async function sendDevLoginLinkEmail(input: {
   });
 }
 
+export async function sendInvoiceEmail(input: {
+  to: string;
+  clientName: string;
+  invoiceNumber: string;
+  projectCode: string | null;
+  amount: number;
+  dueDate: string;
+  paymentLink: string | null;
+  invoiceUrl: string;
+}) {
+  const resend = getResendClient();
+  if (!resend) {
+    console.warn("RESEND_API_KEY not set — skipping invoice email");
+    return;
+  }
+
+  const body = `
+    <h2 style="margin:0 0 4px;font-size:18px;color:#0f172a;">Your invoice is ready, ${escapeHtml(input.clientName)}</h2>
+    <p style="margin:0 0 20px;color:#71717a;">Thank you for working with Rexalab Technologies. Here are the details of your invoice.</p>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-bottom:20px;">
+      ${detailRow("Invoice", escapeHtml(input.invoiceNumber))}
+      ${input.projectCode ? detailRow("Project", escapeHtml(input.projectCode)) : ""}
+      ${detailRow("Amount due", `TZS ${input.amount.toLocaleString()}`)}
+      ${detailRow("Due date", escapeHtml(input.dueDate))}
+    </table>
+    <div style="background:#f4f4f5;border-radius:10px;padding:14px 16px;margin-bottom:16px;">
+      <p style="margin:0 0 6px;color:#71717a;font-size:12px;text-transform:uppercase;letter-spacing:0.04em;">View invoice</p>
+      <p style="margin:0;color:#18181b;">Open your full invoice online to see all line items:</p>
+    </div>
+    <p style="margin:0 0 12px;">
+      <a href="${input.invoiceUrl}" style="display:inline-block;background:#0F766E;color:#ffffff;text-decoration:none;font-weight:600;padding:12px 20px;border-radius:10px;">View invoice</a>
+    </p>
+    ${
+      input.paymentLink
+        ? `<div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:14px 16px;margin:16px 0 0;">
+             <p style="margin:0 0 6px;color:#166534;font-size:12px;text-transform:uppercase;letter-spacing:0.04em;">Pay online</p>
+             <p style="margin:0 0 10px;color:#18181b;">You can pay online securely with your card or mobile money:</p>
+             <a href="${input.paymentLink}" style="display:inline-block;background:#16a34a;color:#ffffff;text-decoration:none;font-weight:600;padding:12px 20px;border-radius:10px;">Pay now</a>
+           </div>`
+        : ""
+    }
+    <p style="margin:20px 0 0;color:#71717a;font-size:13px;">If the button doesn't work, copy this link into your browser: <span style="color:#18181b;">${input.invoiceUrl}</span></p>
+  `;
+
+  return resend.emails.send({
+    from: FROM,
+    to: input.to,
+    subject: `Invoice ${input.invoiceNumber} — Rexalab Technologies`,
+    html: emailLayout(body),
+  });
+}
+
 export async function sendLeadConfirmation(lead: Lead) {
   const resend = getResendClient();
   if (!resend) {

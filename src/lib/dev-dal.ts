@@ -10,6 +10,8 @@ export type DevIdentity = {
   name: string;
   email: string;
   status: string;
+  username: string | null;
+  created_at: string;
 };
 
 export const getDevIdentity = cache(async (): Promise<DevIdentity | null> => {
@@ -18,7 +20,7 @@ export const getDevIdentity = cache(async (): Promise<DevIdentity | null> => {
   if (!session?.developerId) return null;
 
   const rows = await sql<DevIdentity[]>`
-    SELECT id, name, email, status FROM developers WHERE id = ${session.developerId}
+    SELECT id, name, email, status, username, created_at FROM developers WHERE id = ${session.developerId}
   `;
   return rows[0] ?? null;
 });

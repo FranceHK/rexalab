@@ -6,19 +6,24 @@ import { useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   AlertTriangle,
+  AtSign,
+  Calendar,
   CalendarDays,
   CheckCheck,
   CheckCircle2,
   Circle,
+  CircleUser,
   Flame,
   GitCommit,
   LayoutDashboard,
   ListChecks,
   Lock,
   LogOut,
+  Mail,
   MessageSquare,
   Rocket,
   Send,
+  ShieldCheck,
   Sparkles,
   Star,
   Trophy,
@@ -36,7 +41,7 @@ import { submitCommit, sendDevMessage, devLogout, toggleDevTaskDone } from "./ac
 import type { DevCommit, DevMessage, DevTask } from "./page";
 import { cn } from "@/lib/utils";
 
-type Tab = "overview" | "tasks" | "commits" | "messages";
+type Tab = "overview" | "tasks" | "commits" | "messages" | "profile";
 
 const STATUS_META: Record<string, { label: string; chip: string; dot: string }> = {
   pending: {
@@ -56,11 +61,27 @@ const STATUS_META: Record<string, { label: string; chip: string; dot: string }> 
   },
 };
 
+const PRIORITY_META: Record<string, { label: string; chip: string }> = {
+  high: {
+    label: "High",
+    chip: "border-red-500/20 bg-red-500/10 text-red-500",
+  },
+  medium: {
+    label: "Medium",
+    chip: "border-amber-500/20 bg-amber-500/10 text-amber-600 dark:text-amber-400",
+  },
+  low: {
+    label: "Low",
+    chip: "border-sky-500/20 bg-sky-500/10 text-sky-500",
+  },
+};
+
 const NAV_ITEMS: { id: Tab; label: string; icon: typeof LayoutDashboard }[] = [
   { id: "overview", label: "Overview", icon: LayoutDashboard },
   { id: "tasks", label: "Tasks", icon: ListChecks },
   { id: "commits", label: "Commits", icon: GitCommit },
   { id: "messages", label: "Messages", icon: MessageSquare },
+  { id: "profile", label: "Profile", icon: CircleUser },
 ];
 
 function formatDate(value: string) {
@@ -501,77 +522,107 @@ function TasksTab({
           )}
         </div>
 
-        {total > 0 ? (
-          <>
-            <div className="mt-4 flex items-center gap-3">
-              <div className="h-2 flex-1 overflow-hidden rounded-full bg-foreground/10">
-                <div
-                  className="h-full rounded-full bg-gradient-to-r from-[#0F766E] to-[#14a89d] transition-all duration-500"
-                  style={{ width: `${pct}%` }}
-                />
-              </div>
-              <span className="text-xs font-semibold tabular-nums text-primary">{pct}%</span>
+        {total > 0 && (
+          <div className="mt-4 flex items-center gap-3">
+            <div className="h-2 flex-1 overflow-hidden rounded-full bg-foreground/10">
+              <div
+                className="h-full rounded-full bg-gradient-to-r from-[#0F766E] to-[#14a89d] transition-all duration-500"
+                style={{ width: `${pct}%` }}
+              />
             </div>
-
-            <div className="mt-5 flex flex-col gap-1.5">
-              {tasks.map((task) => {
-                const done = task.status === "done";
-                return (
-                  <div
-                    key={task.id}
-                    className="group flex items-center gap-3 rounded-xl border border-transparent px-2 py-2.5 transition-colors hover:border-border hover:bg-foreground/[0.03] sm:px-3"
-                  >
-                    <button
-                      type="button"
-                      onClick={() => onToggle(task.id)}
-                      title={done ? "Mark as not done" : "Mark as done"}
-                      className="shrink-0 text-foreground/40 transition-all hover:scale-110 hover:text-primary"
-                    >
-                      {done ? (
-                        <CheckCircle2 className="h-5 w-5 fill-primary text-white" />
-                      ) : (
-                        <Circle className="h-5 w-5" strokeWidth={1.5} />
-                      )}
-                    </button>
-                    <p
-                      className={cn(
-                        "min-w-0 flex-1 text-sm transition-colors",
-                        done ? "text-foreground/60 line-through" : "font-medium text-foreground"
-                      )}
-                    >
-                      {task.title}
-                    </p>
-                    {task.due_date && (
-                      <span
-                        className={cn(
-                          "hidden shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium sm:flex",
-                          done
-                            ? "border-border text-foreground/60"
-                            : "border-[#0F766E]/20 bg-[#0F766E]/10 text-primary"
-                        )}
-                      >
-                        <CalendarDays className="h-3 w-3" />
-                        {formatDay(task.due_date)}
-                      </span>
-                    )}
-                    {done && (
-                      <span className="shrink-0 text-[11px] font-semibold text-primary">Done</span>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          </>
-        ) : (
-          <div className="mt-4 rounded-xl border border-dashed border-border bg-background/40 px-4 py-10 text-center">
-            <ListChecks className="mx-auto h-8 w-8 text-foreground/30" />
-            <p className="mt-3 text-sm font-medium text-foreground">No tasks assigned yet</p>
-            <p className="mt-1 text-xs text-foreground/60">
-              When your admin assigns work, it will appear here.
-            </p>
+            <span className="text-xs font-semibold tabular-nums text-primary">{pct}%</span>
           </div>
         )}
       </Card>
+
+      {total === 0 ? (
+        <Card className="p-10 text-center">
+          <ListChecks className="mx-auto h-9 w-9 text-foreground/30" />
+          <p className="mt-3 text-sm font-medium text-foreground">No tasks assigned yet</p>
+          <p className="mt-1 text-xs text-foreground/60">
+            When your admin assigns work, it will appear here.
+          </p>
+        </Card>
+      ) : (
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          {tasks.map((task) => {
+            const done = task.status === "done";
+            const priority = PRIORITY_META[task.priority] ?? PRIORITY_META.medium;
+            return (
+              <Card
+                key={task.id}
+                className={cn(
+                  "flex flex-col p-5 transition-all hover:shadow-md dark:hover:bg-dark-2/60",
+                  done && "opacity-75"
+                )}
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <button
+                    type="button"
+                    onClick={() => onToggle(task.id)}
+                    title={done ? "Mark as not done" : "Mark as done"}
+                    className="mt-0.5 shrink-0 text-foreground/40 transition-all hover:scale-110 hover:text-primary"
+                  >
+                    {done ? (
+                      <CheckCircle2 className="h-5 w-5 fill-primary text-white" />
+                    ) : (
+                      <Circle className="h-5 w-5" strokeWidth={1.5} />
+                    )}
+                  </button>
+                  <div className="flex shrink-0 flex-wrap items-center justify-end gap-1.5">
+                    <span
+                      className={cn(
+                        "rounded-full border px-2 py-0.5 text-[10px] font-semibold",
+                        priority.chip
+                      )}
+                    >
+                      {priority.label}
+                    </span>
+                    <span
+                      className={cn(
+                        "rounded-full border px-2 py-0.5 text-[10px] font-semibold",
+                        done
+                          ? "border-emerald-500/20 bg-emerald-500/10 text-emerald-500"
+                          : "border-[#0F766E]/20 bg-[#0F766E]/10 text-primary"
+                      )}
+                    >
+                      {done ? "Done" : "Open"}
+                    </span>
+                  </div>
+                </div>
+
+                <p
+                  className={cn(
+                    "mt-3 flex-1 text-sm leading-snug transition-colors",
+                    done ? "text-foreground/60 line-through" : "font-medium text-foreground"
+                  )}
+                >
+                  {task.title}
+                </p>
+
+                <div className="mt-4 flex items-center justify-between border-t border-border/60 pt-3">
+                  <p className="text-[11px] text-foreground/50">
+                    Created {formatDay(task.created_at)}
+                  </p>
+                  {task.due_date && (
+                    <span
+                      className={cn(
+                        "flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium",
+                        done
+                          ? "border-border text-foreground/60"
+                          : "border-[#0F766E]/20 bg-[#0F766E]/10 text-primary"
+                      )}
+                    >
+                      <CalendarDays className="h-3 w-3" />
+                      Due {formatDay(task.due_date)}
+                    </span>
+                  )}
+                </div>
+              </Card>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }
@@ -738,15 +789,160 @@ function MessagesTab({ messages }: { messages: DevMessage[] }) {
   );
 }
 
+function ProfileTab({
+  name,
+  email,
+  username,
+  joinedAt,
+  tasks,
+  commits,
+}: {
+  name: string;
+  email: string;
+  username: string | null;
+  joinedAt: string;
+  tasks: DevTask[];
+  commits: DevCommit[];
+}) {
+  const doneCount = tasks.filter((t) => t.status === "done").length;
+  const total = tasks.length;
+  const pct = total === 0 ? 0 : Math.round((doneCount / total) * 100);
+  const approvedCount = commits.filter((c) => c.status === "approved").length;
+
+  return (
+    <div className="flex flex-col gap-5">
+      <Card className="relative overflow-hidden p-6 sm:p-8">
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-[#0F766E]/15 via-transparent to-transparent" />
+        <div className="relative flex flex-col items-center text-center sm:flex-row sm:items-center sm:text-left">
+          <div className="rounded-2xl bg-gradient-to-br from-[#0F766E] to-[#14a89d] p-[3px] shadow-xl shadow-[#0F766E]/25">
+            <div className="flex h-20 w-20 items-center justify-center rounded-[14px] bg-background text-3xl font-bold text-primary">
+              {name.charAt(0).toUpperCase()}
+            </div>
+          </div>
+          <div className="mt-4 sm:ml-5 sm:mt-0">
+            <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-start">
+              <h1 className="text-2xl font-bold tracking-tight text-foreground">{name}</h1>
+              <span className="flex items-center gap-1.5 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold text-emerald-500">
+                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500" />
+                Active
+              </span>
+              <span className="flex items-center gap-1 rounded-full border border-border bg-background/60 px-2 py-0.5 text-[10px] font-semibold text-foreground/60">
+                <ShieldCheck className="h-3 w-3 text-primary" />
+                View only
+              </span>
+            </div>
+            {username && (
+              <p className="mt-1 flex items-center justify-center gap-1 text-sm font-medium text-primary sm:justify-start">
+                <AtSign className="h-3.5 w-3.5" />
+                {username}
+              </p>
+            )}
+            <p className="mt-0.5 text-xs text-foreground/60">{email}</p>
+          </div>
+        </div>
+      </Card>
+
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <StatCard
+          label="Tasks done"
+          value={`${doneCount}/${total}`}
+          hint={total === 0 ? "No tasks yet" : `${pct}% complete`}
+          icon={<ListChecks className="h-4.5 w-4.5 text-[#0F766E]" />}
+          color="bg-[#0F766E]/10"
+        />
+        <StatCard
+          label="Commits"
+          value={String(commits.length)}
+          hint="Submitted"
+          icon={<GitCommit className="h-4.5 w-4.5 text-sky-500" />}
+          color="bg-sky-500/10"
+        />
+        <StatCard
+          label="Approved"
+          value={String(approvedCount)}
+          hint="Ready to ship"
+          icon={<CheckCircle2 className="h-4.5 w-4.5 text-emerald-500" />}
+          color="bg-emerald-500/10"
+        />
+        <StatCard
+          label="Member since"
+          value={formatDay(joinedAt)}
+          hint="Rexalab developer"
+          icon={<Calendar className="h-4.5 w-4.5 text-primary" />}
+          color="bg-[#0F766E]/10"
+        />
+      </div>
+
+      <Card className="p-5 sm:p-6">
+        <CardTitle icon={<CircleUser className="h-4 w-4" />}>Profile details</CardTitle>
+        <div className="mt-4 grid gap-3 sm:grid-cols-2">
+          <div className="flex items-center gap-3 rounded-xl border border-border bg-background/40 p-3.5">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#0F766E]/10 text-primary">
+              <Mail className="h-4 w-4" />
+            </span>
+            <div className="min-w-0">
+              <p className="text-[11px] font-medium text-foreground/50">Email</p>
+              <p className="truncate text-sm font-medium text-foreground">{email}</p>
+            </div>
+          </div>
+          <div className="flex items-center gap-3 rounded-xl border border-border bg-background/40 p-3.5">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#0F766E]/10 text-primary">
+              <AtSign className="h-4 w-4" />
+            </span>
+            <div className="min-w-0">
+              <p className="text-[11px] font-medium text-foreground/50">Username</p>
+              <p className="truncate text-sm font-medium text-foreground">
+                {username ?? "—"}
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-3 rounded-xl border border-border bg-background/40 p-3.5">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#0F766E]/10 text-primary">
+              <Calendar className="h-4 w-4" />
+            </span>
+            <div className="min-w-0">
+              <p className="text-[11px] font-medium text-foreground/50">Joined</p>
+              <p className="truncate text-sm font-medium text-foreground">
+                {new Date(joinedAt).toLocaleDateString("en-GB", {
+                  day: "numeric",
+                  month: "long",
+                  year: "numeric",
+                })}
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-3 rounded-xl border border-border bg-background/40 p-3.5">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-500">
+              <ShieldCheck className="h-4 w-4" />
+            </span>
+            <div className="min-w-0">
+              <p className="text-[11px] font-medium text-foreground/50">Account status</p>
+              <p className="truncate text-sm font-medium capitalize text-foreground">Active</p>
+            </div>
+          </div>
+        </div>
+        <p className="mt-4 flex items-center gap-1.5 text-[11px] text-foreground/50">
+          <Lock className="h-3 w-3" />
+          Profile is read-only — contact your admin to update your details.
+        </p>
+      </Card>
+    </div>
+  );
+}
+
 export function DevDashboard({
   name,
   email,
+  username,
+  joinedAt,
   commits,
   messages,
   tasks,
 }: {
   name: string;
   email: string;
+  username: string | null;
+  joinedAt: string;
   commits: DevCommit[];
   messages: DevMessage[];
   tasks: DevTask[];
@@ -772,6 +968,7 @@ export function DevDashboard({
     tasks: tasks.length,
     commits: commits.length,
     messages: messages.length,
+    profile: 0,
   };
 
   return (
@@ -940,6 +1137,16 @@ export function DevDashboard({
               {tab === "tasks" && <TasksTab tasks={tasksState} onToggle={handleToggle} />}
               {tab === "commits" && <CommitsTab commits={commits} />}
               {tab === "messages" && <MessagesTab messages={messages} />}
+              {tab === "profile" && (
+                <ProfileTab
+                  name={name}
+                  email={email}
+                  username={username}
+                  joinedAt={joinedAt}
+                  tasks={tasksState}
+                  commits={commits}
+                />
+              )}
             </motion.div>
           </AnimatePresence>
 

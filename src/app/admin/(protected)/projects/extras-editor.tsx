@@ -26,8 +26,8 @@ export function ExtrasEditor({ initialItems }: { initialItems: ExtraItem[] }) {
   return (
     <div className="flex flex-col gap-3">
       <label className="text-sm text-[var(--bos-text)]">
-        Extra items (e.g. Database, Domain Name, SMS) — based on what the
-        client needs connected
+        Initial Costs — one-time setup items the client needs to get started
+        (e.g. Database, Domain Name, SMS)
       </label>
 
       {rows.map((row, i) => (

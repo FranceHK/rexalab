@@ -31,6 +31,9 @@ export type Project = {
   phase1_price: string | null;
   phase2_price: string | null;
   phase3_price: string | null;
+  phase1_title: string | null;
+  phase2_title: string | null;
+  phase3_title: string | null;
   extra_items: ExtraItem[];
   payment_method: string | null;
   status: string;
@@ -197,6 +200,24 @@ export const STATUS_LABEL: Record<string, string> = {
   completed: "Completed",
   on_hold: "On Hold",
 };
+
+export const DEFAULT_PHASE_TITLES: Record<number, string> = {
+  1: "Phase 1 — UI/UX Design",
+  2: "Phase 2 — Frontend Development",
+  3: "Phase 3 — Backend Development",
+};
+
+export function phaseTitle(
+  phase: number,
+  project: Pick<Project, "phase1_title" | "phase2_title" | "phase3_title">
+) {
+  const custom =
+    phase === 1 ? project.phase1_title
+    : phase === 2 ? project.phase2_title
+    : phase === 3 ? project.phase3_title
+    : null;
+  return custom?.trim() || DEFAULT_PHASE_TITLES[phase] || `Phase ${phase}`;
+}
 
 export function labelFor(
   options: readonly { value: string; label: string }[],

@@ -9,6 +9,7 @@ type InvoiceData = {
   total_amount: string;
   payment_method: string | null;
   payment_status: string | null;
+  payment_link: string | null;
   paid_at: string | null;
   issued_at: string;
   project_code: string | null;
@@ -23,6 +24,7 @@ type InvoiceData = {
 const PAYMENT_METHOD_LABEL: Record<string, string> = {
   bank: "Bank Account",
   cash: "Cash",
+  mobile: "Mobile Money",
 };
 
 const PAYMENT_STATUS_LABEL: Record<string, { label: string; color: string }> = {
@@ -40,7 +42,7 @@ export default async function PublicInvoicePage({
 
   const rows = await sql<InvoiceData[]>`
     SELECT i.invoice_number, i.items, i.total_amount, i.payment_method,
-           i.payment_status, i.paid_at, i.issued_at,
+           i.payment_status, i.payment_link, i.paid_at, i.issued_at,
            p.project_code, p.business_name, p.address, p.phone, p.email,
            c.name AS client_name, c.company AS client_company
     FROM invoices i
@@ -165,6 +167,33 @@ export default async function PublicInvoicePage({
               </p>
             )}
           </div>
+
+          {/* Pay online */}
+          {invoice.payment_link && invoice.payment_status !== "paid" && (
+            <div
+              className="mt-5 rounded-xl border p-4 text-center"
+              style={{
+                borderColor: "#22c55e40",
+                background: "#f0fdf4",
+              }}
+            >
+              <p className="text-xs font-semibold uppercase tracking-wider text-green-700">
+                Pay Online
+              </p>
+              <p className="mt-1 text-sm text-gray-700">
+                Pay this invoice securely online with your card or mobile money.
+              </p>
+              <a
+                href={invoice.payment_link}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-3 inline-flex items-center justify-center rounded-xl px-6 py-3 text-sm font-semibold text-white transition-opacity hover:opacity-90"
+                style={{ background: "#16a34a" }}
+              >
+                Pay now — TZS {total.toLocaleString()}
+              </a>
+            </div>
+          )}
 
           <div className="mt-6 text-center text-xs text-gray-400">
             Rexalab Technologies Ltd · Mbeya, Tanzania

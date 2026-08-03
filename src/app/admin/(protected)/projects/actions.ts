@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import sql from "@/lib/db";
 import { verifySession } from "@/lib/dal";
-import { asArray, type ExtraItem } from "@/app/admin/(protected)/projects/constants";
+import { asArray, DEFAULT_PHASE_TITLES, type ExtraItem } from "@/app/admin/(protected)/projects/constants";
 
 function str(formData: FormData, key: string) {
   const value = formData.get(key);
@@ -178,8 +178,10 @@ export async function saveStep(
           phase1_price = ${num(formData, "phase1_price")},
           phase2_price = ${num(formData, "phase2_price")},
           phase3_price = ${num(formData, "phase3_price")},
+          phase1_title = ${str(formData, "phase1_title")},
+          phase2_title = ${str(formData, "phase2_title")},
+          phase3_title = ${str(formData, "phase3_title")},
           extra_items = ${sql.json(extraItems)},
-          payment_method = ${str(formData, "payment_method")},
           updated_at = now(),
           current_step = GREATEST(current_step, ${nextStep})
         WHERE id = ${projectId}
@@ -192,12 +194,6 @@ export async function saveStep(
   redirect(`/admin/projects/${projectId}/step/${nextStep}`);
 }
 
-const PHASE_LABEL: Record<number, string> = {
-  1: "Phase 1 — UI/UX Design",
-  2: "Phase 2 — Frontend Development",
-  3: "Phase 3 — Backend Development",
-};
-
 // Creates (or refreshes) the invoice for a single phase. Phase 1 also bills any
 // extra items marked pay_now, since those are agreed at signing, not per-phase.
 async function createPhaseInvoice(projectId: number, phase: 1 | 2 | 3) {
@@ -207,10 +203,13 @@ async function createPhaseInvoice(projectId: number, phase: 1 | 2 | 3) {
       phase1_price: string | null;
       phase2_price: string | null;
       phase3_price: string | null;
+      phase1_title: string | null;
+      phase2_title: string | null;
+      phase3_title: string | null;
       extra_items: ExtraItem[];
       payment_method: string | null;
     }[]
-  >`SELECT project_code, phase1_price, phase2_price, phase3_price, extra_items, payment_method FROM projects WHERE id = ${projectId}`;
+  >`SELECT project_code, phase1_price, phase2_price, phase3_price, phase1_title, phase2_title, phase3_title, extra_items, payment_method FROM projects WHERE id = ${projectId}`;
   const project = rows[0];
   if (!project) return null;
 
@@ -221,8 +220,15 @@ async function createPhaseInvoice(projectId: number, phase: 1 | 2 | 3) {
   }[phase];
   if (!phasePrice || Number(phasePrice) <= 0) return null;
 
+  const phaseTitle =
+    {
+      1: project.phase1_title,
+      2: project.phase2_title,
+      3: project.phase3_title,
+    }[phase]?.trim() || DEFAULT_PHASE_TITLES[phase];
+
   const items = [
-    { label: PHASE_LABEL[phase], amount: Number(phasePrice) },
+    { label: phaseTitle, amount: Number(phasePrice) },
     ...(phase === 1
       ? asArray<ExtraItem>(project.extra_items)
           .filter((item) => item.pay_now)

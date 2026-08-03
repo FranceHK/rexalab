@@ -52,6 +52,9 @@ async function main() {
       phase1_price NUMERIC(12,2),
       phase2_price NUMERIC(12,2),
       phase3_price NUMERIC(12,2),
+      phase1_title TEXT,
+      phase2_title TEXT,
+      phase3_title TEXT,
       extra_items JSONB NOT NULL DEFAULT '[]',
       payment_method TEXT,
 
@@ -72,6 +75,7 @@ async function main() {
       items JSONB NOT NULL,
       total_amount NUMERIC(12,2) NOT NULL,
       payment_method TEXT,
+      payment_link TEXT,
       issued_at TIMESTAMPTZ NOT NULL DEFAULT now(),
       UNIQUE (project_id, phase)
     )

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { User, Cpu, Users, FileText, ReceiptText } from "lucide-react";
 import { verifySession } from "@/lib/dal";
 import sql from "@/lib/db";
 import { Button } from "@/components/bos/button";
@@ -19,11 +20,19 @@ import {
   BUDGET_RANGE_OPTIONS,
   PRIORITY_OPTIONS,
   TOTAL_STEPS,
+  DEFAULT_PHASE_TITLES,
+  phaseTitle,
   labelFor,
   labelsFor,
   asArray,
   type Project,
 } from "@/app/admin/(protected)/projects/constants";
+
+const PHASE_ROWS = [
+  { n: 1, titleKey: "phase1_title", priceKey: "phase1_price" },
+  { n: 2, titleKey: "phase2_title", priceKey: "phase2_price" },
+  { n: 3, titleKey: "phase3_title", priceKey: "phase3_price" },
+] as const;
 
 function Field({
   label,
@@ -125,6 +134,37 @@ function RadioGroup({
   );
 }
 
+function SummaryRow({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex flex-col gap-0.5 py-2 first:pt-0 last:pb-0">
+      <span className="text-xs text-[var(--bos-text-2)]">{label}</span>
+      <span className="text-sm text-[var(--bos-text)]">{value || "—"}</span>
+    </div>
+  );
+}
+
+function SummaryCard({
+  title,
+  icon,
+  children,
+}: {
+  title: string;
+  icon: React.ReactNode;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="rounded-2xl border border-[var(--bos-border)] bg-[var(--bos-card)]/60 p-5">
+      <div className="flex items-center gap-2.5 border-b border-[var(--bos-border)] pb-3">
+        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--bos-primary)]/10 text-[var(--bos-primary)]">
+          {icon}
+        </span>
+        <h3 className="text-sm font-semibold text-[var(--bos-text)]">{title}</h3>
+      </div>
+      <div className="mt-3 divide-y divide-[var(--bos-border)]/60">{children}</div>
+    </div>
+  );
+}
+
 export default async function ProjectStepPage({
   params,
 }: {
@@ -168,6 +208,13 @@ export default async function ProjectStepPage({
     >`SELECT id FROM invoices WHERE project_id = ${projectId} AND phase = 1`;
     hasInvoice = invoiceRows.length > 0;
   }
+
+  const phasePrices = [project.phase1_price, project.phase2_price, project.phase3_price]
+    .filter(Boolean)
+    .map(Number);
+  const grandTotal =
+    phasePrices.reduce((sum, price) => sum + price, 0) +
+    project.extra_items.reduce((sum, item) => sum + item.price, 0);
 
   return (
     <StepShell
@@ -406,112 +453,266 @@ export default async function ProjectStepPage({
 
       {step === 11 && (
         <div className="flex flex-col gap-6">
-          <div className="grid gap-4 sm:grid-cols-3">
-            <Field label="Phase 1 — UI/UX Design">
-              <Input
-                name="phase1_price"
-                type="number"
-                defaultValue={project.phase1_price ?? ""}
-              />
-            </Field>
-            <Field label="Phase 2 — Frontend">
-              <Input
-                name="phase2_price"
-                type="number"
-                defaultValue={project.phase2_price ?? ""}
-              />
-            </Field>
-            <Field label="Phase 3 — Backend">
-              <Input
-                name="phase3_price"
-                type="number"
-                defaultValue={project.phase3_price ?? ""}
-              />
-            </Field>
+          <div>
+            <h3 className="text-sm font-medium text-[var(--bos-text-2)] uppercase tracking-wider">
+              Phases
+            </h3>
+            <p className="mt-1 text-sm text-[var(--bos-text-2)]">
+              Choose a phase type (1, 2 or 3), name each phase, and set its
+              price. Leave the price empty to skip that phase.
+            </p>
           </div>
 
-          <ExtrasEditor initialItems={project.extra_items} />
+          <div className="flex flex-col gap-4">
+            {PHASE_ROWS.map(({ n, titleKey, priceKey }) => {
+              const title =
+                project[titleKey] ?? DEFAULT_PHASE_TITLES[n];
+              return (
+                <div
+                  key={n}
+                  className="flex flex-col gap-4 rounded-xl border border-[var(--bos-border)] p-4 sm:flex-row sm:items-center"
+                >
+                  <div className="flex items-center gap-3 sm:w-44 sm:shrink-0">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--bos-primary)]/10 text-sm font-semibold text-[var(--bos-primary)]">
+                      {n}
+                    </span>
+                    <div>
+                      <p className="text-sm font-medium text-[var(--bos-text)]">
+                        Phase {n}
+                      </p>
+                      <p className="text-xs text-[var(--bos-text-2)]">
+                        {DEFAULT_PHASE_TITLES[n]}
+                      </p>
+                    </div>
+                  </div>
 
-          <Field label="Payment will be made via">
-            <RadioGroup
-              name="payment_method"
-              options={[
-                { value: "bank", label: "Bank Account" },
-                { value: "cash", label: "Cash" },
-              ]}
-              selected={project.payment_method}
-            />
-          </Field>
+                  <Field label="Phase title" subtitle="editable">
+                    <Input
+                      name={titleKey}
+                      defaultValue={title}
+                      placeholder={DEFAULT_PHASE_TITLES[n]}
+                    />
+                  </Field>
+
+                  <Field label="Price (TZS)">
+                    <Input
+                      name={priceKey}
+                      type="number"
+                      defaultValue={project[priceKey] ?? ""}
+                      className="sm:w-40"
+                    />
+                  </Field>
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="flex flex-col gap-3">
+            <h3 className="text-sm font-medium text-[var(--bos-text-2)] uppercase tracking-wider">
+              Initial Costs
+            </h3>
+            <ExtrasEditor initialItems={project.extra_items} />
+          </div>
         </div>
       )}
 
       {step === 12 && (
         <div className="flex flex-col gap-6">
-          <div className="grid gap-4 text-sm sm:grid-cols-2">
-            <p>
-              <span className="text-[var(--bos-text-2)]">System type: </span>
-              {labelsFor(SYSTEM_TYPES, project.system_types).join(", ") || "—"}
+          <div className="rounded-2xl border border-[var(--bos-border)] bg-[var(--bos-bg)]/50 p-5">
+            <p className="text-xs text-[var(--bos-text-2)]">
+              Project {project.project_code} — {project.client_name}
+              {project.client_company ? ` (${project.client_company})` : ""}
             </p>
-            <p>
-              <span className="text-[var(--bos-text-2)]">Platforms: </span>
-              {labelsFor(PLATFORMS, project.platforms).join(", ") || "—"}
-            </p>
-            <p>
-              <span className="text-[var(--bos-text-2)]">Connectivity: </span>
-              {labelFor(CONNECTIVITY_OPTIONS, project.connectivity)}
-            </p>
-            <p>
-              <span className="text-[var(--bos-text-2)]">Database: </span>
-              {labelFor(DATABASE_TYPE_OPTIONS, project.database_type)} ·{" "}
-              {labelFor(RECORD_VOLUME_OPTIONS, project.record_volume)}
-            </p>
-            <p className="sm:col-span-2">
-              <span className="text-[var(--bos-text-2)]">Features: </span>
-              {labelsFor(ALL_FEATURES, project.features).join(", ") || "—"}
-            </p>
-            <p>
-              <span className="text-[var(--bos-text-2)]">Users: </span>
-              {labelFor(EXPECTED_USERS_OPTIONS, project.expected_users)}
-            </p>
-            <p>
-              <span className="text-[var(--bos-text-2)]">Budget: </span>
-              {labelFor(BUDGET_RANGE_OPTIONS, project.budget_range)} ·{" "}
-              {labelFor(PRIORITY_OPTIONS, project.priority)}
+            <p className="mt-1 text-lg font-semibold text-[var(--bos-text)]">
+              Summary & Invoice
             </p>
           </div>
 
-          <div className="rounded-xl border border-[var(--bos-border)] p-4 text-sm">
-            <p className="font-medium text-[var(--bos-text)]">Pricing</p>
-            <p className="text-[var(--bos-text-2)]">
-              Phase 1 (UI/UX): {project.phase1_price ?? "—"}
-            </p>
-            <p className="text-[var(--bos-text-2)]">
-              Phase 2 (Frontend): {project.phase2_price ?? "—"}
-            </p>
-            <p className="text-[var(--bos-text-2)]">
-              Phase 3 (Backend): {project.phase3_price ?? "—"}
-            </p>
-            {project.extra_items.length > 0 && (
-              <p className="mt-2 text-[var(--bos-text-2)]">
-                Extras:{" "}
-                {project.extra_items
-                  .map((item) => `${item.name} (${item.price})`)
-                  .join(", ")}
-              </p>
+          <div className="grid gap-4 lg:grid-cols-2">
+            <SummaryCard title="Client Information" icon={<User className="h-4 w-4" />}>
+              <SummaryRow label="Contact person" value={project.client_name} />
+              <SummaryRow label="Position / Title" value={project.position ?? ""} />
+              <SummaryRow
+                label="Business name"
+                value={project.business_name ?? ""}
+              />
+              <SummaryRow label="Industry / Sector" value={project.industry ?? ""} />
+              <SummaryRow label="Address" value={project.address ?? ""} />
+              <SummaryRow label="Phone" value={project.phone ?? ""} />
+              <SummaryRow label="Email" value={project.email ?? ""} />
+            </SummaryCard>
+
+            <SummaryCard title="System & Purpose" icon={<Cpu className="h-4 w-4" />}>
+              <SummaryRow
+                label="System type"
+                value={labelsFor(SYSTEM_TYPES, project.system_types).join(", ")}
+              />
+              <SummaryRow
+                label="Purpose — problem"
+                value={project.problem_statement ?? ""}
+              />
+              <SummaryRow
+                label="Purpose — objectives"
+                value={project.main_objectives ?? ""}
+              />
+              <SummaryRow
+                label="Connectivity"
+                value={
+                  labelFor(CONNECTIVITY_OPTIONS, project.connectivity) +
+                  (project.needs_sync ? " · Syncs between devices" : "")
+                }
+              />
+              <SummaryRow
+                label="Database"
+                value={`${labelFor(DATABASE_TYPE_OPTIONS, project.database_type)} · ${labelFor(RECORD_VOLUME_OPTIONS, project.record_volume)}`}
+              />
+              <SummaryRow
+                label="Platforms"
+                value={labelsFor(PLATFORMS, project.platforms).join(", ")}
+              />
+            </SummaryCard>
+
+            <SummaryCard title="Features & Users" icon={<Users className="h-4 w-4" />}>
+              <SummaryRow
+                label="Features"
+                value={labelsFor(ALL_FEATURES, project.features).join(", ")}
+              />
+              <SummaryRow
+                label="Expected users"
+                value={labelFor(EXPECTED_USERS_OPTIONS, project.expected_users)}
+              />
+              <SummaryRow
+                label="Administrators"
+                value={project.admin_count ? String(project.admin_count) : ""}
+              />
+              <SummaryRow
+                label="Expected completion"
+                value={
+                  project.expected_completion
+                    ? new Date(project.expected_completion).toLocaleDateString(
+                        "en-GB",
+                        { day: "numeric", month: "short", year: "numeric" }
+                      )
+                    : ""
+                }
+              />
+              <SummaryRow
+                label="Budget range"
+                value={labelFor(BUDGET_RANGE_OPTIONS, project.budget_range)}
+              />
+              <SummaryRow
+                label="Priority"
+                value={labelFor(PRIORITY_OPTIONS, project.priority)}
+              />
+            </SummaryCard>
+
+            <SummaryCard
+              title="Additional Requirements"
+              icon={<FileText className="h-4 w-4" />}
+            >
+              <SummaryRow
+                label="Anything else we should know"
+                value={project.additional_requirements ?? ""}
+              />
+            </SummaryCard>
+          </div>
+
+          <div className="rounded-2xl border border-[var(--bos-border)] bg-[var(--bos-card)]/60 p-5">
+            <div className="flex items-center gap-2.5 border-b border-[var(--bos-border)] pb-3">
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--bos-primary)]/10 text-[var(--bos-primary)]">
+                <ReceiptText className="h-4 w-4" />
+              </span>
+              <h3 className="text-sm font-semibold text-[var(--bos-text)]">
+                Pricing
+              </h3>
+            </div>
+
+            <div className="mt-3 flex flex-col gap-2">
+              {[1, 2, 3].map((phase) => {
+                const price =
+                  project[
+                    (phase === 1 ? "phase1_price"
+                    : phase === 2 ? "phase2_price"
+                    : "phase3_price") as "phase1_price" | "phase2_price" | "phase3_price"
+                  ];
+                if (!price) return null;
+                return (
+                  <div
+                    key={phase}
+                    className="flex items-center justify-between rounded-xl border border-[var(--bos-border)] bg-[var(--bos-bg)]/50 px-4 py-3 text-sm"
+                  >
+                    <div className="flex items-center gap-3">
+                      <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--bos-primary)]/10 text-xs font-semibold text-[var(--bos-primary)]">
+                        {phase}
+                      </span>
+                      <span className="text-[var(--bos-text)]">
+                        {phaseTitle(phase, project)}
+                      </span>
+                    </div>
+                    <span className="font-medium text-[var(--bos-text)]">
+                      {Number(price).toLocaleString()}
+                    </span>
+                  </div>
+                );
+              })}
+
+              {project.extra_items.length > 0 && (
+                <div className="mt-1">
+                  <p className="text-xs font-medium text-[var(--bos-text-2)] uppercase tracking-wider">
+                    Initial Costs
+                  </p>
+                  <div className="mt-2 flex flex-col gap-2">
+                    {project.extra_items.map((item, i) => (
+                      <div
+                        key={i}
+                        className="flex items-center justify-between rounded-xl border border-[var(--bos-border)] bg-[var(--bos-bg)]/50 px-4 py-2.5 text-sm"
+                      >
+                        <span className="text-[var(--bos-text)]">{item.name}</span>
+                        <span className="font-medium text-[var(--bos-text)]">
+                          {item.price.toLocaleString()}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              <div className="mt-2 flex items-center justify-between rounded-xl bg-[var(--bos-primary)]/10 px-4 py-3.5">
+                <span className="text-sm font-semibold text-[var(--bos-primary)]">
+                  Total
+                </span>
+                <span className="text-lg font-bold text-[var(--bos-primary)]">
+                  TZS {grandTotal.toLocaleString()}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3 pt-1">
+            {hasInvoice ? (
+              <>
+                <Button
+                  href={`/admin/projects/${projectId}/invoice`}
+                  className="w-fit"
+                >
+                  View Invoice
+                </Button>
+                <Button
+                  href="/admin/projects"
+                  variant="secondary"
+                  className="w-fit"
+                >
+                  Finish
+                </Button>
+              </>
+            ) : (
+              <form action={generateInvoice.bind(null, projectId)}>
+                <Button type="submit" className="w-fit">
+                  Generate Invoice
+                </Button>
+              </form>
             )}
           </div>
-
-          {hasInvoice ? (
-            <Button href={`/admin/projects/${projectId}/invoice`} className="w-fit">
-              View Invoice
-            </Button>
-          ) : (
-            <form action={generateInvoice.bind(null, projectId)}>
-              <Button type="submit" className="w-fit">
-                Generate Phase 1 Invoice
-              </Button>
-            </form>
-          )}
 
           <Link
             href={`/admin/projects/${projectId}/step/11`}

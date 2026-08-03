@@ -2,8 +2,8 @@
 
 import {
   ResponsiveContainer,
-  BarChart,
-  Bar,
+  LineChart,
+  Line,
   XAxis,
   YAxis,
   Tooltip,
@@ -38,7 +38,7 @@ export function RevenueChart({
 }) {
   return (
     <ResponsiveContainer width="100%" height={240}>
-      <BarChart data={data}>
+      <LineChart data={data}>
         <CartesianGrid
           strokeDasharray="3 3"
           stroke="var(--bos-border)"
@@ -58,8 +58,15 @@ export function RevenueChart({
           axisLine={false}
         />
         <Tooltip contentStyle={tooltipStyle} />
-        <Bar dataKey="total" fill="#2563EB" radius={[6, 6, 0, 0]} />
-      </BarChart>
+        <Line
+          type="monotone"
+          dataKey="total"
+          stroke="#2563EB"
+          strokeWidth={2.5}
+          dot={{ r: 4, fill: "#2563EB", strokeWidth: 2, stroke: "var(--bos-card)" }}
+          activeDot={{ r: 6 }}
+        />
+      </LineChart>
     </ResponsiveContainer>
   );
 }

@@ -3,13 +3,9 @@ import { CheckSquare, ListTodo, CircleCheck, FolderKanban } from "lucide-react";
 import { verifySession } from "@/lib/dal";
 import sql from "@/lib/db";
 import { StatCard } from "@/components/bos/stat-card";
-import { Card } from "@/components/bos/card";
-import { Button } from "@/components/bos/button";
-import { Input, Label, Select } from "@/components/bos/input";
-import { PRIORITY_OPTIONS } from "@/app/admin/(protected)/projects/constants";
-import { createTask } from "./actions";
 import { TasksGrid, type TaskItem, type ProjectTasks } from "./tasks-grid";
-import { DeveloperPicker, type DevOption } from "./developer-picker";
+import type { DevOption } from "./developer-picker";
+import { AddTaskForm } from "./add-task-form";
 
 type TaskListRow = {
   id: number;
@@ -90,16 +86,19 @@ export default async function TasksPage() {
             Assign tasks, set priorities and deadlines across every project.
           </p>
         </div>
-        <div className="flex items-center gap-1 rounded-xl border border-[var(--bos-border)] p-1 text-sm">
-          <span className="rounded-lg bg-[var(--bos-primary)]/10 px-3 py-1.5 font-medium text-[var(--bos-primary)]">
-            List
-          </span>
-          <Link
-            href="/admin/tasks/board"
-            className="rounded-lg px-3 py-1.5 text-[var(--bos-text-2)] hover:bg-[var(--bos-border)]/30"
-          >
-            Board
-          </Link>
+        <div className="flex items-center gap-3">
+          <div className="flex items-center gap-1 rounded-xl border border-[var(--bos-border)] p-1 text-sm">
+            <span className="rounded-lg bg-[var(--bos-primary)]/10 px-3 py-1.5 font-medium text-[var(--bos-primary)]">
+              List
+            </span>
+            <Link
+              href="/admin/tasks/board"
+              className="rounded-lg px-3 py-1.5 text-[var(--bos-text-2)] hover:bg-[var(--bos-border)]/30"
+            >
+              Board
+            </Link>
+          </div>
+          <AddTaskForm projects={projects} developers={developers} />
         </div>
       </div>
 
@@ -109,47 +108,6 @@ export default async function TasksPage() {
         <StatCard label="Done" value={String(done)} icon={CircleCheck} />
         <StatCard label="Projects" value={String(grouped.length)} icon={FolderKanban} />
       </div>
-
-      <Card className="p-4">
-        <form action={createTask} className="grid grid-cols-1 gap-3 sm:grid-cols-6">
-          <div className="flex flex-col gap-1.5 sm:col-span-2">
-            <Label>Title</Label>
-            <Input name="title" required placeholder="e.g. Follow up with client" />
-          </div>
-          <div className="flex flex-col gap-1.5">
-            <Label>Project</Label>
-            <Select name="project_id" defaultValue="">
-              <option value="">No project</option>
-              {projects.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.project_code ?? `#${p.id}`}
-                </option>
-              ))}
-            </Select>
-          </div>
-          <div className="flex flex-col gap-1.5">
-            <Label>Priority</Label>
-            <Select name="priority" defaultValue="medium">
-              {PRIORITY_OPTIONS.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {opt.label}
-                </option>
-              ))}
-            </Select>
-          </div>
-          <div className="flex flex-col gap-1.5">
-            <Label>Due date</Label>
-            <Input type="date" name="due_date" />
-          </div>
-          <div className="flex flex-col gap-1.5">
-            <Label>Developer</Label>
-            <DeveloperPicker developers={developers} />
-          </div>
-          <div className="flex items-end sm:col-span-6">
-            <Button type="submit">Add task</Button>
-          </div>
-        </form>
-      </Card>
 
       <TasksGrid initialGroups={grouped} developers={developers} />
     </div>

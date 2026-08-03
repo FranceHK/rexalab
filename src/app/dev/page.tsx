@@ -22,6 +22,7 @@ export type DevTask = {
   id: number;
   title: string;
   status: string;
+  priority: string;
   due_date: string | null;
   created_at: string;
 };
@@ -43,7 +44,7 @@ export default async function DevPage() {
       ORDER BY created_at ASC
     `,
     sql<DevTask[]>`
-      SELECT id, title, status, due_date, created_at
+      SELECT id, title, status, priority, due_date, created_at
       FROM tasks
       WHERE developer_id = ${dev.id}
       ORDER BY (status = 'done') ASC, due_date ASC NULLS LAST, created_at DESC
@@ -54,6 +55,8 @@ export default async function DevPage() {
     <DevDashboard
       name={dev.name}
       email={dev.email}
+      username={dev.username}
+      joinedAt={dev.created_at}
       commits={commits}
       messages={messages}
       tasks={tasks}

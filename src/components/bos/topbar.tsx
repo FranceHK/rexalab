@@ -2,18 +2,33 @@
 
 import { useEffect, useState } from "react";
 import { useTheme } from "next-themes";
+import Link from "next/link";
 import {
-  Bell,
   MessageSquare,
   Sun,
   Moon,
   ChevronDown,
   LogOut,
+  TrendingUp,
 } from "lucide-react";
+import {
+  ResponsiveContainer,
+  LineChart,
+  Line,
+  XAxis,
+  Tooltip,
+} from "recharts";
 import { logout } from "@/app/admin/actions";
 import { CommandPalette } from "@/components/bos/command-palette";
+import { cn } from "@/lib/utils";
 
-export function Topbar({ email }: { email: string }) {
+export function Topbar({
+  email,
+  revenueByMonth,
+}: {
+  email: string;
+  revenueByMonth: { month: string; total: number }[];
+}) {
   const { resolvedTheme, setTheme } = useTheme();
   const [profileOpen, setProfileOpen] = useState(false);
   // next-themes only knows the real theme after the client mounts (it reads
@@ -28,38 +43,6 @@ export function Topbar({ email }: { email: string }) {
       <CommandPalette />
 
       <div className="flex items-center gap-1">
-        <button
-          type="button"
-          className="flex h-9 w-9 items-center justify-center rounded-xl text-[var(--bos-text-2)] hover:bg-[var(--bos-border)]/30"
-          aria-label="Notifications"
-        >
-          <Bell className="h-4 w-4" />
-        </button>
-        <button
-          type="button"
-          className="flex h-9 w-9 items-center justify-center rounded-xl text-[var(--bos-text-2)] hover:bg-[var(--bos-border)]/30"
-          aria-label="Messages"
-        >
-          <MessageSquare className="h-4 w-4" />
-        </button>
-
-        {mounted && (
-          <button
-            type="button"
-            onClick={() =>
-              setTheme(resolvedTheme === "dark" ? "light" : "dark")
-            }
-            className="flex h-9 w-9 items-center justify-center rounded-xl text-[var(--bos-text-2)] hover:bg-[var(--bos-border)]/30"
-            aria-label="Toggle theme"
-          >
-            {resolvedTheme === "dark" ? (
-              <Sun className="h-4 w-4" />
-            ) : (
-              <Moon className="h-4 w-4" />
-            )}
-          </button>
-        )}
-
         <div className="relative ml-1">
           <button
             type="button"
@@ -78,11 +61,99 @@ export function Topbar({ email }: { email: string }) {
                 className="fixed inset-0 z-10"
                 onClick={() => setProfileOpen(false)}
               />
-              <div className="absolute right-0 top-full z-20 mt-2 w-56 rounded-xl border border-[var(--bos-border)] bg-[var(--bos-card)] p-1 shadow-lg">
+              <div className="absolute right-0 top-full z-20 mt-2 w-72 rounded-xl border border-[var(--bos-border)] bg-[var(--bos-card)] p-1 shadow-lg">
                 <div className="border-b border-[var(--bos-border)] px-3 py-2 text-xs text-[var(--bos-text-2)]">
                   {email}
                 </div>
-                <form action={logout}>
+
+                <Link
+                  href="/admin/ai-analysis"
+                  onClick={() => setProfileOpen(false)}
+                  className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-[var(--bos-text)] hover:bg-[var(--bos-border)]/30"
+                >
+                  <MessageSquare className="h-4 w-4" />
+                  Messages
+                </Link>
+
+                {/* Revenue by month */}
+                <div className="border-t border-[var(--bos-border)] px-3 py-2">
+                  <div className="flex items-center gap-1.5 text-xs font-medium text-[var(--bos-text)]">
+                    <TrendingUp className="h-3.5 w-3.5 text-[var(--bos-primary)]" />
+                    Revenue by month
+                  </div>
+                  {revenueByMonth.length > 0 ? (
+                    <div className="mt-2 h-16">
+                      <ResponsiveContainer width="100%" height="100%">
+                        <LineChart data={revenueByMonth}>
+                          <XAxis
+                            dataKey="month"
+                            hide
+                            height={0}
+                            tickLine={false}
+                            axisLine={false}
+                          />
+                          <Tooltip
+                            contentStyle={{
+                              background: "var(--bos-card)",
+                              border: "1px solid var(--bos-border)",
+                              borderRadius: 10,
+                              fontSize: 11,
+                              color: "var(--bos-text)",
+                            }}
+                            formatter={(value) =>
+                              Number(value).toLocaleString()
+                            }
+                            labelFormatter={(label) => String(label)}
+                          />
+                          <Line
+                            type="monotone"
+                            dataKey="total"
+                            stroke="#2563EB"
+                            strokeWidth={2}
+                            dot={false}
+                          />
+                        </LineChart>
+                      </ResponsiveContainer>
+                    </div>
+                  ) : (
+                    <p className="mt-1.5 text-xs text-[var(--bos-text-2)]">
+                      No invoices issued yet.
+                    </p>
+                  )}
+                </div>
+
+                {/* Rendered only after mount — next-themes can't know the real
+                    theme during SSR, so reading resolvedTheme earlier would
+                    produce a hydration mismatch. */}
+                {mounted && (
+                  <div className="border-t border-[var(--bos-border)] px-3 py-2">
+                    <p className="text-xs text-[var(--bos-text-2)]">Theme</p>
+                    <div className="mt-1.5 flex items-center gap-1">
+                      {(["light", "dark"] as const).map((mode) => (
+                        <button
+                          key={mode}
+                          type="button"
+                          onClick={() => setTheme(mode)}
+                          className={cn(
+                            "flex flex-1 items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-xs capitalize transition-colors",
+                            resolvedTheme === mode
+                              ? "bg-[var(--bos-primary)]/10 font-medium text-[var(--bos-primary)]"
+                              : "text-[var(--bos-text-2)] hover:bg-[var(--bos-border)]/30"
+                          )}
+                        >
+                          {mode === "light" ? (
+                            <Sun className="h-3.5 w-3.5" />
+                          ) : (
+                            <Moon className="h-3.5 w-3.5" />
+                          )}
+                          {mode}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                <form action={logout} className="border-t border-[var(--bos-border)]">
                   <button
                     type="submit"
                     className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-[var(--bos-text)] hover:bg-[var(--bos-border)]/30"
