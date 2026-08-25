@@ -1,13 +1,14 @@
 .bos {
   --bos-bg: #ffffff;
-  --bos-sidebar: #ffffff;
+  --bos-sidebar: #f5f6f6;
   --bos-card: #ffffff;
-  --bos-border: #e5e7eb;
-  --bos-text: #111827;
-  --bos-text-2: #6b7280;
-  --bos-primary: #0F766E;
+  --bos-border: #e6e6e9;
+  --bos-text: #0a0a0a;
+  --bos-text-2: #62666d;
+  --bos-primary: #5e6ad2;
+  --bos-primary-hover: #4a55b8;
   --bos-primary-fg: #ffffff;
-  --bos-success: #22c55e;
+  --bos-success: #27a644;
   --bos-warning: #f59e0b;
   --bos-danger: #ef4444;
   --bos-info: #3b82f6;
@@ -18,12 +19,13 @@
 }
 
 .dark .bos {
-  --bos-bg: #0f172a;
-  --bos-sidebar: #111827;
-  --bos-card: #111827;
-  --bos-border: #1f2937;
-  --bos-text: #f8fafc;
-  --bos-text-2: #94a3b8;
+  --bos-bg: #010102;
+  --bos-sidebar: #0f1011;
+  --bos-card: #0f1011;
+  --bos-border: #23252a;
+  --bos-text: #f7f8f8;
+  --bos-text-2: #8a8f98;
+  --bos-primary-hover: #828fff;
 }
 
 .bos * {

@@ -108,7 +108,7 @@ export function Topbar({
                           <Line
                             type="monotone"
                             dataKey="total"
-                            stroke="#2563EB"
+                            stroke="var(--bos-primary)"
                             strokeWidth={2}
                             dot={false}
                           />

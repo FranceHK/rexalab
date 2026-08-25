@@ -18,6 +18,7 @@ import {
   Chart2,
   TrendUp,
   Setting2,
+  Hierarchy2,
   type Icon,
 } from "iconsax-react";
 
@@ -54,6 +55,7 @@ export const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
         status: "live",
       },
       { label: "Tasks", href: "/admin/tasks", icon: TaskSquare, status: "live" },
+      { label: "Plan", href: "/admin/plan", icon: Hierarchy2, status: "live" },
       { label: "Teams", href: "/admin/teams", icon: People, status: "live" },
       {
         label: "Developers",

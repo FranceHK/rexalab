@@ -17,8 +17,8 @@ const STATUS_COLORS: Record<string, string> = {
   draft: "#6B7280",
   under_review: "#3B82F6",
   quoted: "#F59E0B",
-  approved: "#2563EB",
-  in_development: "#2563EB",
+  approved: "var(--bos-primary)",
+  in_development: "var(--bos-primary)",
   completed: "#22C55E",
   on_hold: "#EF4444",
 };
@@ -61,9 +61,9 @@ export function RevenueChart({
         <Line
           type="monotone"
           dataKey="total"
-          stroke="#2563EB"
+          stroke="var(--bos-primary)"
           strokeWidth={2.5}
-          dot={{ r: 4, fill: "#2563EB", strokeWidth: 2, stroke: "var(--bos-card)" }}
+          dot={{ r: 4, fill: "var(--bos-primary)", strokeWidth: 2, stroke: "var(--bos-card)" }}
           activeDot={{ r: 6 }}
         />
       </LineChart>
