@@ -6,6 +6,13 @@ import * as THREE from "three";
 
 const RADIUS = 1.6;
 
+type Palette = { base: string; arc: string; ring1: string; ring2: string; baseOpacity: number };
+
+const PALETTES: Record<"light" | "dark", Palette> = {
+  dark: { base: "#ffffff", arc: "#14a89d", ring1: "#14a89d", ring2: "#0f766e", baseOpacity: 0.18 },
+  light: { base: "#0f172a", arc: "#0f766e", ring1: "#0f766e", ring2: "#14a89d", baseOpacity: 0.14 },
+};
+
 function fibonacciSpherePoints(count: number, radius: number) {
   const points: THREE.Vector3[] = [];
   const goldenAngle = Math.PI * (3 - Math.sqrt(5));
@@ -22,7 +29,7 @@ function fibonacciSpherePoints(count: number, radius: number) {
   return points;
 }
 
-function SurfaceDots() {
+function SurfaceDots({ p }: { p: Palette }) {
   const points = useMemo(() => fibonacciSpherePoints(220, RADIUS), []);
   const geometry = useMemo(() => {
     const g = new THREE.BufferGeometry();
@@ -39,7 +46,7 @@ function SurfaceDots() {
   return (
     <points geometry={geometry}>
       <pointsMaterial
-        color="#ffffff"
+        color={p.base}
         size={0.028}
         sizeAttenuation
         transparent
@@ -60,7 +67,7 @@ function createRng(seed: number) {
   };
 }
 
-function ConnectionArcs() {
+function ConnectionArcs({ p }: { p: Palette }) {
   const points = useMemo(() => fibonacciSpherePoints(220, RADIUS), []);
 
   const arcs = useMemo(() => {
@@ -88,20 +95,20 @@ function ConnectionArcs() {
       {arcs.map((geometry, i) => (
         // @ts-expect-error R3F line element accepts geometry
         <line key={i} geometry={geometry}>
-          <lineBasicMaterial color="#67e8f9" transparent opacity={0.35} />
+          <lineBasicMaterial color={p.arc} transparent opacity={0.45} />
         </line>
       ))}
     </group>
   );
 }
 
-function Rings() {
+function Rings({ p }: { p: Palette }) {
   return (
     <group rotation={[Math.PI / 2.3, 0.5, 0.15]}>
       <mesh>
         <ringGeometry args={[RADIUS * 1.45, RADIUS * 1.48, 96]} />
         <meshBasicMaterial
-          color="#a78bfa"
+          color={p.ring1}
           transparent
           opacity={0.4}
           side={THREE.DoubleSide}
@@ -110,7 +117,7 @@ function Rings() {
       <mesh>
         <ringGeometry args={[RADIUS * 1.62, RADIUS * 1.64, 96]} />
         <meshBasicMaterial
-          color="#38bdf8"
+          color={p.ring2}
           transparent
           opacity={0.28}
           side={THREE.DoubleSide}
@@ -119,7 +126,7 @@ function Rings() {
       <mesh>
         <ringGeometry args={[RADIUS * 1.75, RADIUS * 1.765, 96]} />
         <meshBasicMaterial
-          color="#ffffff"
+          color={p.base}
           transparent
           opacity={0.15}
           side={THREE.DoubleSide}
@@ -129,7 +136,7 @@ function Rings() {
   );
 }
 
-function Scene() {
+function Scene({ p }: { p: Palette }) {
   const group = useRef<THREE.Group>(null);
 
   useFrame((_, delta) => {
@@ -142,16 +149,22 @@ function Scene() {
     <group ref={group}>
       <mesh>
         <sphereGeometry args={[RADIUS, 28, 22]} />
-        <meshBasicMaterial color="#ffffff" wireframe transparent opacity={0.18} />
+        <meshBasicMaterial color={p.base} wireframe transparent opacity={p.baseOpacity} />
       </mesh>
-      <SurfaceDots />
-      <ConnectionArcs />
-      <Rings />
+      <SurfaceDots p={p} />
+      <ConnectionArcs p={p} />
+      <Rings p={p} />
     </group>
   );
 }
 
-export function Globe({ className }: { className?: string }) {
+export function Globe({
+  className,
+  tone = "dark",
+}: {
+  className?: string;
+  tone?: "light" | "dark";
+}) {
   return (
     <div className={className} aria-hidden>
       <Canvas
@@ -159,7 +172,7 @@ export function Globe({ className }: { className?: string }) {
         gl={{ alpha: true, antialias: true }}
         dpr={[1, 1.5]}
       >
-        <Scene />
+        <Scene p={PALETTES[tone]} />
       </Canvas>
     </div>
   );
