@@ -1,16 +1,16 @@
 import Script from "next/script";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
-import { Hero } from "@/components/sections/hero";
-import { HeroVideoBackground } from "@/components/hero-video-background";
-import { TrustedBy } from "@/components/sections/trusted-by";
-import { Services } from "@/components/sections/services";
-import { Products } from "@/components/sections/products";
-import { Portfolio } from "@/components/sections/portfolio";
-import { Stats } from "@/components/sections/stats";
-import { Testimonials } from "@/components/sections/testimonials";
-import { Faq } from "@/components/sections/faq";
-import { Cta } from "@/components/sections/cta";
+import { LandingHero } from "@/components/landing/hero";
+import { SignalStrip } from "@/components/landing/signal-strip";
+import { Capabilities } from "@/components/landing/capabilities";
+import { ProductConsole } from "@/components/landing/product-console";
+import { Pipeline } from "@/components/landing/pipeline";
+import { Telemetry } from "@/components/landing/telemetry";
+import { Work } from "@/components/landing/work";
+import { Voices } from "@/components/landing/voices";
+import { FaqSplit } from "@/components/landing/faq-split";
+import { LaunchCta } from "@/components/landing/launch-cta";
 import { buildMetadata } from "@/lib/seo";
 
 export const metadata = buildMetadata({
@@ -25,15 +25,16 @@ export default function Home() {
     <>
       <Navbar />
       <main className="flex-1">
-        <Hero background={<HeroVideoBackground />} />
-        <TrustedBy />
-        <Services />
-        <Products />
-        <Portfolio />
-        <Stats />
-        <Testimonials />
-        <Faq />
-        <Cta />
+        <LandingHero />
+        <SignalStrip />
+        <Capabilities />
+        <ProductConsole />
+        <Pipeline />
+        <Telemetry />
+        <Work />
+        <Voices />
+        <FaqSplit />
+        <LaunchCta />
       </main>
       <Footer />
       <Script
